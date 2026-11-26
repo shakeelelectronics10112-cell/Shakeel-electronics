@@ -63,7 +63,7 @@ h1,h2,h3,h4{margin:0;text-wrap:balance}
 svg{flex:none}
 .mono{font-family:var(--fm);font-weight:500;letter-spacing:-.015em}
 .num{font-variant-numeric:tabular-nums}
-.muted{color:var(--muted)} .faint{color:var(--faint)} .bad-t{color:var(--bad)} .ok-t{color:var(--ok)} .warn-t{color:var(--warn)}
+.muted{color:var(--muted)} .faint{color:var(--faint)} .bad-t{color:var(--bad)} .ok-t{color:var(--ok)} .vio-t{color:var(--vio)} .warn-t{color:var(--warn)}
 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .hint{color:var(--muted);font-size:12.5px;margin:6px 0 0}
 .sp{flex:1}
@@ -443,7 +443,14 @@ button.st:hover{filter:brightness(.97)}
 .pal-i.hi{background:var(--brand-soft)}
 .pal-i svg{width:16px;height:16px;color:var(--muted)}
 .pal-i .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pal-i .s{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.pal-i .s{color:var(--muted);font-size:12.5px;white-space:nowrap;max-width:48%;overflow:hidden;text-overflow:ellipsis}
+.pal-i.more .t{color:var(--brand)}
+.bigsearch{display:flex;align-items:center;gap:12px;width:100%;height:52px;padding:0 14px 0 16px;margin:0 0 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--muted);font-size:15px;cursor:text;box-shadow:var(--sh-1);text-align:left}
+.bigsearch:hover{border-color:color-mix(in srgb,var(--brand) 40%,var(--line))}
+.bigsearch svg{width:20px;height:20px;color:var(--brand);flex:none}
+.bigsearch span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bigsearch kbd{font:500 11.5px var(--mono,monospace);border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:var(--faint)}
+@media (max-width:760px){.bigsearch{height:48px;font-size:14px;margin-bottom:14px}.bigsearch kbd{display:none}}
 @media (max-width:760px){.pal-res{max-height:none;flex:1}}
 body.ro .w{display:none!important}
 .mtabs{display:none}
@@ -482,7 +489,7 @@ body.ro .w{display:none!important}
     <header class="topbar">
       <button class="icon-btn only-m" data-act="menu" aria-label="Open menu" id="mMenu"></button>
       <h1 class="tb-title" id="tbTitle">Dashboard</h1>
-      <button class="searchbox" data-act="palette" aria-label="Search"><span id="sbIcon"></span><span>Search parts, POs, vendors, tracking…</span><kbd>Ctrl K</kbd></button>
+      <button class="searchbox" data-act="palette" aria-label="Search"><span id="sbIcon"></span><span>Search everything…</span><kbd>Ctrl K</kbd></button>
       <span class="sp only-m"></span>
       <button class="icon-btn only-m" data-act="palette" aria-label="Search" id="mSearch"></button>
       <div class="newwrap w"><button class="btn primary" data-act="newMenu" id="newBtn" aria-haspopup="true" aria-expanded="false"></button><div class="menu" id="newMenu" hidden></div></div>
@@ -554,7 +561,7 @@ const ETA_DAYS={'Air cargo':7,'Sea LCL':30,'Sea FCL':30,'Courier':5,'DDP door to
 const CURS=['RMB','USD','PKR'];
 const UNITS=['pcs','set','roll','meter','box','kg'];
 const KIND_LABEL={vendor:'Vendor',freight:'Freight',other:'Other'};
-const TONE={Open:'gray',Ordered:'info','At forwarder':'vio',Arrived:'brand',Checked:'ok',Closed:'gray',New:'gray',Quoted:'vio',Approved:'warn','In PO':'info',Received:'ok',Cancelled:'gray',Draft:'gray',Sent:'info',Confirmed:'vio',Shipped:'brand',Urgent:'bad',Normal:'gray',Low:'gray',Booked:'gray','At China warehouse':'vio','In transit':'info','Arrived Pakistan':'brand','Customs clearance':'warn','Out for delivery':'brand',Unpaid:'bad','Part paid':'warn',Paid:'ok',Overpaid:'vio',Late:'bad',Vendor:'brand',Freight:'info',Other:'gray'};
+const TONE={'To order':'warn','Draft PO':'gray','At other vendor':'vio','On the way':'brand',Short:'bad',Open:'gray',Ordered:'info','At forwarder':'vio',Arrived:'brand',Checked:'ok',Closed:'gray',New:'gray',Quoted:'vio',Approved:'warn','In PO':'info',Received:'ok',Cancelled:'gray',Draft:'gray',Sent:'info',Confirmed:'vio',Shipped:'brand',Urgent:'bad',Normal:'gray',Low:'gray',Booked:'gray','At China warehouse':'vio','In transit':'info','Arrived Pakistan':'brand','Customs clearance':'warn','Out for delivery':'brand',Unpaid:'bad','Part paid':'warn',Paid:'ok',Overpaid:'vio',Late:'bad',Vendor:'brand',Freight:'info',Other:'gray'};
 const st=t=>`<span class="st t-${TONE[t]||'gray'}">${esc(t)}</span>`;
 const EX='<span class="ex">Example</span>';
 const DEF_SET={forwarders:['TANG'],rmb:42.75,usd:281,defCur:'RMB',margin:25,alloc:'value',shop:'Shakeel Electronics',city:'Faisalabad, Pakistan',phone:'',shipMark:'SHAKEEL-FSD',poNote:'Please pack each part separately with the part number written on the bag, and send photos before dispatch.',ratesDate:''};
@@ -587,10 +594,11 @@ const ICON={
  zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
  dl:'<path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/>',
  up:'<path d="M12 21V9m0 0-4 4m4-4 4 4M4 7V4h16v3"/>',
+ list:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.8"/>',
  xls:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>'
 };
 const svg=(k,w)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]||''}</svg>`;
-const TABS=[['home','Dashboard','home'],['demand','Demand','demand'],['po','Purchase orders','po'],['payments','Payments','pay'],['tracking','Invoices','track'],['products','Products','items'],['vendors','Vendors','vendors'],['setup','Setup','setup']];
+const TABS=[['home','Dashboard','home'],['demand','Demand','demand'],['po','Purchase orders','po'],['items','All items','list'],['payments','Payments','pay'],['tracking','Invoices','track'],['products','Products','items'],['vendors','Vendors','vendors'],['setup','Setup','setup']];
 const BNAV=[['home','Home','home'],['demand','Demand','demand'],['po','Orders','po'],['payments','Pay','pay'],['tracking','Invoices','track']];
 
 /* ================= store + Firebase cloud =================
@@ -836,7 +844,7 @@ function saveShip(s,prevStatus){
   const i=SHIP_ST.indexOf(s.status);
   if(i>=AT('Arrived')){if(!s.receivedDate)s.receivedDate=today();}else s.receivedDate=null;
   put('shipments',s);
-  if(i>=AT('At forwarder'))(s.poIds||[]).forEach(id=>{const p=get('pos',id);if(p&&['Draft','Sent','Confirmed'].includes(p.status)){const n=cp(p);n.status='Shipped';savePO(n);}});
+  if(i>=AT('At forwarder'))(s.poIds||[]).forEach(id=>{const p=get('pos',id);if(!p)return;const n=cp(p);let ch=false;if(['Draft','Sent','Confirmed'].includes(n.status)){n.status='Shipped';ch=true;}if(packBy(n)&&!n.handedDate){n.handedDate=today();ch=true;}if(ch)savePO(n);});
   if(s.status==='Arrived'&&(prevStatus==null||SHIP_ST.indexOf(normStage(prevStatus))<AT('Arrived'))&&invLines(s).length)
     setTimeout(()=>confirmBox(`<b>${esc(invLabel(s))}</b> has arrived. Check the items against the invoice now?`,'Check items',()=>invCheck(s.id)),60);
 }
@@ -881,8 +889,74 @@ function parseList(text){
   return rows;
 }
 
+/* ---------- vendor-to-vendor packing: one vendor delivers to another, who ships it with his goods ---------- */
+const packBy=p=>p&&p.packWith&&p.packWith!==p.vendorId?p.packWith:null;
+const packOpen=p=>{if(!packBy(p)||['Received','Cancelled'].includes(p.status))return false;const s=shipOf(p.id);return !s||stI(s)<AT('At forwarder');};
+const packList=vid=>list('pos').filter(p=>packBy(p)===vid&&packOpen(p)).sort(byDateDesc);
+const shortV=id=>{const n=vName(id)||'';return n.length>14?n.slice(0,13)+'…':n;};
+function markHanded(id,on){
+  const p0=get('pos',id);if(!p0||!packBy(p0))return;const p=cp(p0),prev=p.handedDate||null;p.handedDate=on?today():null;savePO(p);
+  toast(on?`${p.no} is now with ${vName(p.packWith)}`:`${p.no}: not with ${vName(p.packWith)} yet`,{action:{label:'Undo',fn:()=>{const c=cp(get('pos',id));c.handedDate=prev;savePO(c);}}});
+}
+const addrLines=v=>[v.name,v.contact?'Contact: '+v.contact:'',v.phone?'Tel / WhatsApp: '+v.phone:'',v.wechat?'WeChat: '+v.wechat:'',v.address?'Address 地址: '+v.address:v.city?'City: '+v.city:''].filter(Boolean);
+function deliverNote(p){const b=get('vendors',p.packWith)||{};return `Deliver to: ${[b.name,b.contact,b.phone?'Tel '+b.phone:'',b.wechat?'WeChat '+b.wechat:'',b.address||b.city].filter(Boolean).join(', ')}`;}
+function deliverText(p){
+  const s=S.settings,b=get('vendors',p.packWith)||{},items=p.items||[];
+  return [`Hello ${vName(p.vendorId)},`,'',`For my order ${p.no}, please deliver the goods to my other supplier below. He will pack them with my goods and ship.`,`我的订单 ${p.no}：请把货送到下面这个供应商，他会和我的货一起打包发货。`,'','DELIVER TO 送货到:',...addrLines(b),'',`${items.length} items · ${fmtQ(sum(items,i=>num(i.qty)))} pcs`,...items.map((it,i)=>`${i+1}) ${it.partNo||''}${it.name?' - '+it.name:''} × ${fmtQ(it.qty)}`),'',`Please write on the cartons 箱子上请写: ${[s.shipMark,p.no].filter(Boolean).join(' / ')}`,'Please send me the delivery receipt or tracking number when sent. 送货后请发给我快递单号。','',`Thank you - ${s.shop}`].join('\n');
+}
+function packText(vid,pos){
+  const s=S.settings,own=list('pos').filter(p=>p.vendorId===vid&&isOpenPO(p)&&p.status!=='Draft').sort(byDateDesc);
+  const L=[`Hello ${vName(vid)},`,'',`Goods from my other suppliers will come to you. When they arrive please count them, tell me, and pack them together with my order${own.length?' '+own.map(p=>p.no).join(', '):''}.`,'我其他供应商的货会送到您那里。收到后请点数并告诉我，然后和我的货一起打包发货。',''];
+  pos.forEach(p=>{L.push(`FROM 来自 ${vName(p.vendorId)} · ${p.no}${p.handedDate?' (already with you 已收到)':''}`);(p.items||[]).forEach((it,i)=>L.push(`${i+1}) ${it.partNo||''}${it.name?' - '+it.name:''} × ${fmtQ(it.qty)}`));L.push('');});
+  if(s.shipMark)L.push(`Shipping mark 唛头: ${s.shipMark}`);
+  L.push('',`Thank you - ${s.shop}`);return L.join('\n');
+}
+function packShare(vid,pos){
+  pos=pos||packList(vid);if(!pos.length)return toast('No goods are waiting to be packed by this vendor','bad');
+  const v=get('vendors',vid)||{};
+  shareDrawer(`Packing list · ${vName(vid)}`,packText(vid,pos),v.phone,null,[{label:'Excel',icon:'xls',fn:()=>packExcel(vid,pos),hint:'The Excel file has a yellow column for the vendor to fill in the quantity he received. No prices are shown.'}]);
+}
+async function packExcel(vid,pos){
+  toast('Making the Excel file…');
+  try{
+    const X=await loadExcel(),s=S.settings,wb=new X.Workbook();wb.creator=s.shop;wb.created=new Date();
+    const ws=wb.addWorksheet('Packing list',{pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0}});
+    const GREEN='FF0E4F44',YEL='FFFFF4CC',LINE='FFD5DBD6',fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}}),box={top:{style:'thin',color:{argb:LINE}},left:{style:'thin',color:{argb:LINE}},bottom:{style:'thin',color:{argb:LINE}},right:{style:'thin',color:{argb:LINE}}};
+    const cols=[['No.',6],['From 发货供应商',22],['PO 订单号',12],['Part No 型号',24],['Description 品名',30],['Qty 数量',10],['Received 实收',13],['Note 备注',22]];
+    ws.columns=cols.map(c=>({width:c[1]}));
+    ws.mergeCells('A1:H1');const t=ws.getCell('A1');t.value='PACKING LIST  合并打包清单';t.font={bold:true,size:16,color:{argb:'FFFFFFFF'}};t.fill=fill(GREEN);t.alignment={vertical:'middle',indent:1};ws.getRow(1).height=30;
+    ws.mergeCells('A2:H2');const t2=ws.getCell('A2');t2.value=[s.shop,s.shipMark?'Shipping mark 唛头: '+s.shipMark:'',longDate(today())].filter(Boolean).join('  ·  ');t2.font={size:10,color:{argb:'FFE7CD85'}};t2.fill=fill(GREEN);t2.alignment={indent:1};
+    ws.mergeCells('A3:H3');ws.getCell('A3').value=`To 致: ${vName(vid)}. Please count what you receive, fill the yellow column and send it back, then pack with my goods. 请点数，填写黄色栏并发回，然后和我的货一起打包。`;ws.getCell('A3').alignment={wrapText:true};ws.getRow(3).height=32;
+    let r=5;const hr=ws.getRow(r);cols.forEach((c,i)=>{const cell=hr.getCell(i+1);cell.value=c[0];cell.font={bold:true,color:{argb:'FFFFFFFF'},size:10};cell.fill=fill(GREEN);cell.border=box;});r++;
+    let n=0;pos.forEach(p=>(p.items||[]).forEach(it=>{n++;const row=ws.getRow(r);[n,vName(p.vendorId),p.no,it.partNo||'',it.name||'',num(it.qty),null,null].forEach((v,i)=>{const c=row.getCell(i+1);c.value=v;c.border=box;});row.getCell(4).font={name:'Consolas',bold:true};row.getCell(6).numFmt='#,##0';row.getCell(7).fill=fill(YEL);row.getCell(8).fill=fill(YEL);r++;}));
+    ws.views=[{state:'frozen',ySplit:5}];
+    saveFile(`Packing list ${vName(vid)} ${today()}.xlsx`,await wb.xlsx.writeBuffer());
+  }catch(e){console.warn(e);toast('Could not make the Excel file. Check the internet once (the Excel tool loads the first time), then try again.','bad');}
+}
+
+/* ---------- every part asked for or ordered, with where it is now ---------- */
+const IT_ST=['To order','Draft PO','Ordered','At other vendor','On the way','Arrived','Short','Received'];
+function itemRows(){
+  const out=[];
+  list('demands').filter(isToOrder).forEach(d=>out.push({key:'d'+d.id,open:'demand:'+d.id,productId:d.productId||null,partNo:d.partNo||'',name:d.name||'',catId:d.catId||(get('products',d.productId)||{}).catId||null,qty:num(d.qty),recv:null,price:num(d.quotedPrice||d.targetPrice)||null,currency:d.currency||S.settings.defCur,vendorId:d.vendorId||null,ref:d.no||'',inv:'',status:'To order',sub:d.status+(d.priority==='Urgent'?' · urgent':''),date:d.date||'',customer:d.customer||''}));
+  list('pos').filter(p=>p.status!=='Cancelled').forEach(p=>{const sh=shipOf(p.id),si=sh?stI(sh):-1;
+    (p.items||[]).forEach(it=>{
+      const has=it.recvQty!==''&&it.recvQty!=null,rq=has?num(it.recvQty):null;let s_;
+      if(p.status==='Draft')s_='Draft PO';
+      else if(p.status==='Received'||si>=AT('Checked'))s_=has&&rq<num(it.qty)?'Short':'Received';
+      else if(si===AT('Arrived'))s_='Arrived';
+      else if(si>=AT('At forwarder')||(p.status==='Shipped'&&!sh))s_='On the way';
+      else if(packBy(p)&&p.handedDate)s_='At other vendor';
+      else s_='Ordered';
+      const sub=sh?`${invLabel(sh)} · ${normStage(sh.status)}`:packBy(p)?`${p.handedDate?'with':'going to'} ${vName(p.packWith)}`:p.status;
+      const d=it.demandId&&get('demands',it.demandId);
+      out.push({key:'p'+p.id+it.id,open:'po:'+p.id,productId:it.productId||null,partNo:it.partNo||'',name:it.name||'',catId:it.catId||(get('products',it.productId)||{}).catId||null,qty:num(it.qty),recv:rq,price:num(it.price),currency:p.currency,vendorId:p.vendorId,ref:p.no,inv:sh?invLabel(sh):'',status:s_,sub,date:(s_==='Received'||s_==='Short')?(p.receivedDate||(sh&&sh.receivedDate)||p.date||''):(p.date||''),customer:d?d.customer||'':''});
+    });});
+  return out;
+}
+
 /* ================= UI state + routing ================= */
-const UI=Object.assign({tab:'home',dq:'',dst:'Open',dcat:'',dview:'list',pq:'',pst:'Open',pgroup:'list',payq:'',paykind:'All',paymonth:'',tq:'',tst:'Active',tview:'',iq:'',icat:'',vq:''},(()=>{try{return JSON.parse(localStorage.getItem('sdpo:ui2')||'{}');}catch(e){return {};}})());
+const UI=Object.assign({tab:'home',dq:'',dst:'Open',dcat:'',dview:'list',pq:'',pst:'Open',pgroup:'list',payq:'',paykind:'All',paymonth:'',tq:'',tst:'Active',tview:'',iq:'',icat:'',vq:'',itq:'',itst:'Open',itcat:'',itven:'',itview:'lines'},(()=>{try{return JSON.parse(localStorage.getItem('sdpo:ui2')||'{}');}catch(e){return {};}})());
 const SELD=new Set(),SELW=new Set();
 function saveUI(){try{localStorage.setItem('sdpo:ui2',JSON.stringify(UI));}catch(e){}}
 const VALID=TABS.map(t=>t[0]);
@@ -909,8 +983,8 @@ function badges(){
 }
 function renderChrome(){
   const B=badges();
-  $('#nav').innerHTML=TABS.map(([k,l,ic],i)=>`${i===5?'<div class="nav-sec">Library</div>':i===7?'<div class="nav-sec">&nbsp;</div>':i===0?'<div class="nav-sec" style="padding-top:0">Workspace</div>':''}<button class="nav-i" data-act="tab" data-tab="${k}" aria-current="${UI.tab===k?'page':'false'}">${svg(ICON[ic]?ic:'home')}<span>${l}</span>${B[k]&&B[k][0]?`<span class="bdg${B[k][1]?' red':''}">${B[k][0]}</span>`:''}</button>`).join('');
-  $('#mtabs').innerHTML=TABS.map(([k,l,ic])=>`<button data-act="tab" data-tab="${k}" aria-current="${UI.tab===k?'page':'false'}">${svg(ic)}${esc(l==='Purchase orders'?'POs':l)}${B[k]&&B[k][1]?'<span class="dot">!</span>':''}</button>`).join('');
+  $('#nav').innerHTML=TABS.map(([k,l,ic],i)=>`${k==='products'?'<div class="nav-sec">Library</div>':k==='setup'?'<div class="nav-sec">&nbsp;</div>':i===0?'<div class="nav-sec" style="padding-top:0">Workspace</div>':''}<button class="nav-i" data-act="tab" data-tab="${k}" aria-current="${UI.tab===k?'page':'false'}">${svg(ICON[ic]?ic:'home')}<span>${l}</span>${B[k]&&B[k][0]?`<span class="bdg${B[k][1]?' red':''}">${B[k][0]}</span>`:''}</button>`).join('');
+  $('#mtabs').innerHTML=`<button data-act="palette" aria-label="Search everything">${svg('search')}Search</button>`+TABS.map(([k,l,ic])=>`<button data-act="tab" data-tab="${k}" aria-current="${UI.tab===k?'page':'false'}">${svg(ic)}${esc(l==='Purchase orders'?'POs':l)}${B[k]&&B[k][1]?'<span class="dot">!</span>':''}</button>`).join('');
   $('#bnav').innerHTML=BNAV.map(([k,l,ic])=>`<button class="bn" data-act="tab" data-tab="${k}" aria-current="${UI.tab===k?'page':'false'}">${svg(ic)}<span>${l}</span>${B[k]&&B[k][1]?`<span class="dot">!</span>`:''}</button>`).join('');
   $('#tbTitle').textContent=(TABS.find(t=>t[0]===UI.tab)||TABS[0])[1];
   $('#shopName').textContent=S.settings.shop||'Shakeel Electronics';
@@ -976,7 +1050,7 @@ function confirmBox(msg,okLabel,onOk,danger){openDrawer(()=>({kind:'modal',title
 async function copyText(t,label){try{await navigator.clipboard.writeText(t);toast(label||'Copied');return true;}catch(e){openDrawer(()=>({kind:'modal',title:'Copy this text',body:`<p class="hint" style="margin-top:0">Copying was blocked here. Select the text and copy it.</p><textarea class="in copybox" readonly>${esc(t)}</textarea>`,mount(r){const ta=$('textarea',r);ta.focus();ta.select();}}));return false;}}
 function shareDrawer(title,text,phone,onUse,files){
   files=files||[];
-  openDrawer(()=>({kind:'side',title:esc(title),sub:files.length?'Copy the text for WeChat, open WhatsApp, or download a file to attach.':'Edit if you like, then copy for WeChat or open WhatsApp.',body:`<textarea class="in copybox" id="sh_txt" style="min-height:360px">${esc(text)}</textarea>${files.some(f=>f.icon==='xls')?'<p class="hint">The Excel file has yellow boxes for the supplier to fill in or correct price, stock and dispatch time. Save it, then attach it in WeChat or WhatsApp.</p>':''}`,
+  openDrawer(()=>({kind:'side',title:esc(title),sub:files.length?'Copy the text for WeChat, open WhatsApp, or download a file to attach.':'Edit if you like, then copy for WeChat or open WhatsApp.',body:`<textarea class="in copybox" id="sh_txt" style="min-height:360px">${esc(text)}</textarea>${files.some(f=>f.icon==='xls')?`<p class="hint">${esc((files.find(f=>f.icon==='xls')||{}).hint||'The Excel file has yellow boxes for the supplier to fill in or correct price, stock and dispatch time.')} Save it, then attach it in WeChat or WhatsApp.</p>`:''}`,
     foot:`${files.map((f,i)=>`<button class="btn" data-file="${i}">${svg(f.icon)}${esc(f.label)}</button>`).join('')}<span class="sp"></span><a class="btn" id="sh_wa" href="${waLink(phone,text)}" target="_blank" rel="noopener">${svg('wa')}WhatsApp${phone?'':' (pick chat)'}</a><button class="btn primary" id="sh_copy" data-primary>${svg('copy')}Copy text</button>`,
     mount(r){const ta=$('#sh_txt',r),a=$('#sh_wa',r);$$('[data-file]',r).forEach(b=>b.onclick=()=>{files[+b.dataset.file].fn();if(onUse)onUse();});ta.addEventListener('input',()=>{a.href=waLink(phone,ta.value);});a.addEventListener('click',()=>{if(onUse)onUse();});$('#sh_copy',r).onclick=async()=>{const ok=await copyText(ta.value,'Copied. Paste it in WeChat or WhatsApp.');if(ok&&onUse)onUse();};}}));
 }
@@ -1032,6 +1106,7 @@ V.home={frame:()=>`<div id="vbody"></div>`,body:()=>{
   ${mode==='local'?`<div class="banner info">The cloud could not be reached, so changes are kept on this device. Check the internet and reopen the app.</div>`:''}
   <div class="ph"><div><h2 class="ph-t">Good ${h<12?'morning':h<17?'afternoon':'evening'}</h2><p class="ph-s">${DAYS[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]} · ¥1 = Rs ${fmtRate(S.settings.rmb)} · $1 = Rs ${fmtRate(S.settings.usd)} · <button class="lnk" data-act="tab" data-tab="setup">change rates</button></p></div>
   <div class="ph-a w"><button class="btn" data-act="pasteDemands">${svg('paste')}Paste demand list</button><button class="btn" data-act="newDemand">${svg('plus')}Demand</button><button class="btn primary" data-act="newPO">${svg('plus')}Purchase order</button></div></div>
+  <button class="bigsearch" data-act="palette">${svg('search')}<span>Search everything: part no, description, PO, invoice, vendor, customer, tracking…</span><kbd>Ctrl K</kbd></button>
   <div class="kpis">
     ${kpi('To order',toOrder.length,urgent.length?`<span class="bad-t">${urgent.length} urgent</span> · ${groups.filter(g=>g.vid).length} vendor${groups.filter(g=>g.vid).length===1?'':'s'}`:'Nothing urgent','cart','warn','demand')}
     ${kpi('Open orders',rsShort(openVal),`${openPOs.length} PO${openPOs.length===1?'':'s'} not received yet`,'po','info','po')}
@@ -1060,7 +1135,10 @@ function actionList(){
   list('shipments').filter(s=>invDone(s)&&normStage(s.status)!=='Closed').forEach(s=>{const x=invStats(s);if(!x.short)return;const pend=invLines(s).filter(y=>y.it.recvQty!==''&&y.it.recvQty!=null&&num(y.it.recvQty)<num(y.it.qty)&&!list('demands').some(d=>d.missingFrom===`${y.po.no}:${y.it.id}`)).length;if(pend)a.push({tone:'bad',icon:'alert',open:'check:'+s.id,t:`${esc(invLabel(s))}: ${pend} part${pend>1?'s':''} missing`,s:'Arrived short · re-order or ask the vendor'});});
   list('pos').filter(p=>p.status==='Draft'&&(p.items||[]).length).sort(byDateDesc).forEach(p=>a.push({tone:'gray',icon:'send',open:'po:'+p.id,t:`Send ${esc(p.no)} to ${esc(vName(p.vendorId))}`,s:`Draft · ${(p.items||[]).length} lines · ${money(poTotal(p),p.currency)}`}));
   list('pos').filter(p=>['Sent','Confirmed'].includes(p.status)&&poDue(p)>0.005).sort(byDateDesc).forEach(p=>a.push({tone:'warn',icon:'pay',open:'po:'+p.id,t:`Pay ${money(poDue(p),p.currency)} for ${esc(p.no)}`,s:`${esc(vName(p.vendorId))} · ${payState(p)}`}));
-  list('pos').filter(p=>['Sent','Confirmed'].includes(p.status)&&(!shipOf(p.id)||stI(shipOf(p.id))<AT('At forwarder'))&&p.shipBy&&p.shipBy<today()).forEach(p=>a.push({tone:'warn',icon:'track',open:'po:'+p.id,t:`${esc(p.no)} not shipped yet`,s:`Dispatch date was ${fdate(p.shipBy)} · ${esc(vName(p.vendorId))}`}));
+  list('shipments').filter(s=>stI(s)>=AT('Arrived')&&!s.arrivalSent&&s.receivedDate&&s.receivedDate>=addDays(today(),-10)&&invLines(s).length).forEach(s=>a.push({tone:'ok',icon:'send',open:'arrival:'+s.id,t:`Send new arrival list for ${esc(invLabel(s))}`,s:`Arrived ${fdate(s.receivedDate)} · Excel or PDF for your customers' WhatsApp group`}));
+  list('shipments').filter(s=>stI(s)<AT('At forwarder')).forEach(s=>{const vs=new Set(invStats(s).vendors);const miss=list('pos').filter(p=>packBy(p)&&vs.has(packBy(p))&&packOpen(p)&&!shipOf(p.id)&&p.status!=='Draft');if(miss.length)a.push({tone:'warn',icon:'alert',open:'ship:'+s.id,t:`${miss.map(p=>esc(p.no)).join(', ')} not in ${esc(invLabel(s))}`,s:`Packed by ${[...new Set(miss.map(p=>esc(vName(p.packWith))))].join(', ')}, who ships in this invoice`});});
+  list('pos').filter(p=>packOpen(p)&&!p.handedDate&&['Sent','Confirmed','Shipped'].includes(p.status)&&p.shipBy&&p.shipBy<today()).forEach(p=>a.push({tone:'warn',icon:'clock',open:'po:'+p.id,t:`${esc(p.no)} not with ${esc(vName(p.packWith))} yet`,s:`${esc(vName(p.vendorId))} was to deliver by ${fdate(p.shipBy)}`}));
+  list('pos').filter(p=>!(packBy(p)&&!p.handedDate)&&['Sent','Confirmed'].includes(p.status)&&(!shipOf(p.id)||stI(shipOf(p.id))<AT('At forwarder'))&&p.shipBy&&p.shipBy<today()).forEach(p=>a.push({tone:'warn',icon:'track',open:'po:'+p.id,t:`${esc(p.no)} not shipped yet`,s:`Dispatch date was ${fdate(p.shipBy)} · ${esc(vName(p.vendorId))}`}));
   list('pos').filter(p=>p.status==='Received'&&!shipOf(p.id)&&shortItems(p).length).forEach(p=>a.push({tone:'bad',icon:'alert',open:'po:'+p.id,t:`${esc(p.no)} arrived short`,s:`${shortItems(p).length} line(s) received less than ordered`}));
   return a;
 }
@@ -1152,13 +1230,14 @@ function nextAction(p){
   if(p.status==='Draft')return {label:'Send',act:'poSend',icon:'send'};
   if(poDue(p)>0.005)return {label:'Pay',act:'poPay',icon:'pay'};
   const sh=shipOf(p.id);
+  if(!sh&&packBy(p)&&!p.handedDate)return {label:'With '+shortV(p.packWith),act:'poHanded',icon:'check'};
   if(!sh)return {label:'Add to invoice',act:'poShip',icon:'track'};
   if(stI(sh)===AT('Arrived'))return {label:'Check items',act:'poCheck',icon:'check'};
   return null;
 }
 V.po={frame:()=>`
   <div class="ph"><div><h2 class="ph-t">Purchase orders</h2><p class="ph-s" id="pSub"></p></div>
-  <div class="ph-a"><div class="seg2"><button data-act="setUI" data-k="pgroup" data-v="list" aria-pressed="${UI.pgroup!=='vendor'}" data-full="1">List</button><button data-act="setUI" data-k="pgroup" data-v="vendor" aria-pressed="${UI.pgroup==='vendor'}" data-full="1">By vendor</button></div><button class="btn primary w" data-act="newPO">${svg('plus')}New PO</button></div></div>
+  <div class="ph-a"><button class="btn" data-act="tab" data-tab="items">${svg('list')}All items</button><div class="seg2"><button data-act="setUI" data-k="pgroup" data-v="list" aria-pressed="${UI.pgroup!=='vendor'}" data-full="1">List</button><button data-act="setUI" data-k="pgroup" data-v="vendor" aria-pressed="${UI.pgroup==='vendor'}" data-full="1">By vendor</button></div><button class="btn primary w" data-act="newPO">${svg('plus')}New PO</button></div></div>
   <div class="toolbar">${sbox('pq','Search PO no, vendor or part no')}</div><div id="vbody"></div>`,
   after(){const o=list('pos').filter(isOpenPO);const s=$('#pSub');if(s)s.textContent=`${o.length} open · ${rs(sum(o,poPKR))} · ${list('pos').filter(p=>p.status!=='Cancelled'&&poDue(p)>0.005).length} with money due`;},
   body(){
@@ -1180,7 +1259,7 @@ function poRow(p){
   const nb=na&&!RO?`<button class="btn xs${na.act==='poSend'?' primary':''}" data-act="${na.act}" data-id="${p.id}">${svg(na.icon)}${na.label}</button>`:'';
   return `<div class="dt-r" data-open="po:${p.id}">
    <span class="lead t-${TONE[p.status]||'gray'}">${svg('po')}</span>
-   <div class="cm"><div class="t"><span class="mono">${esc(p.no)}</span> · ${esc(vName(p.vendorId))}${p.sample?EX:''}</div><div class="s">${sh?`${esc(invLabel(sh))} · ${esc(normStage(sh.status))}${isLate(sh)?' · <span class="bad-t">late</span>':''}`:(p.items||[]).slice(0,3).map(i=>esc(i.partNo||i.name)).join(', ')+((p.items||[]).length>3?'…':'')}${shortItems(p).length?' · <span class="bad-t">short delivery</span>':''}</div></div>
+   <div class="cm"><div class="t"><span class="mono">${esc(p.no)}</span> · ${esc(vName(p.vendorId))}${p.sample?EX:''}</div><div class="s">${!sh&&packBy(p)?`<span class="${p.handedDate?'ok-t':'warn-t'}">${p.handedDate?'With':'Going to'} ${esc(vName(p.packWith))}</span> · `:''}${sh?`${esc(invLabel(sh))} · ${esc(normStage(sh.status))}${isLate(sh)?' · <span class="bad-t">late</span>':''}`:(p.items||[]).slice(0,3).map(i=>esc(i.partNo||i.name)).join(', ')+((p.items||[]).length>3?'…':'')}${shortItems(p).length?' · <span class="bad-t">short delivery</span>':''}</div></div>
    <div class="hm">${fdate(p.date)}</div>
    <div class="hm r num">${(p.items||[]).length}</div>
    <div class="hm r num"><b style="font-weight:600">${money(t,p.currency)}</b>${p.currency!=='PKR'?`<span class="sub2">${rs(t*poRate(p))}</span>`:''}</div>
@@ -1216,13 +1295,13 @@ V.payments={frame:()=>`
 
 /* ---------- invoices (numbered lots: several vendors' POs that travel together) ---------- */
 V.tracking={frame:()=>`
-  <div class="ph"><div><h2 class="ph-t">Invoices</h2><p class="ph-s" id="tSub"></p></div><div class="ph-a"><div class="seg2"><button data-act="setUI" data-k="tview" data-v="board" aria-pressed="${tview()==='board'}" data-full="1">Board</button><button data-act="setUI" data-k="tview" data-v="list" aria-pressed="${tview()==='list'}" data-full="1">List</button></div><button class="btn primary w" data-act="newShip">${svg('plus')}New invoice</button></div></div>
+  <div class="ph"><div><h2 class="ph-t">Invoices</h2><p class="ph-s" id="tSub"></p></div><div class="ph-a"><div class="seg2"><button data-act="setUI" data-k="tview" data-v="board" aria-pressed="${tview()==='board'}" data-full="1">Board</button><button data-act="setUI" data-k="tview" data-v="list" aria-pressed="${tview()==='list'}" data-full="1">List</button></div><button class="btn" data-act="newArrival">${svg('send')}New arrival list</button><button class="btn primary w" data-act="newShip">${svg('plus')}New invoice</button></div></div>
   <div id="vbody"></div>`,
   after(){const all=list('shipments'),open=all.filter(s=>!invDone(s));const loose=list('pos').filter(p=>!['Received','Cancelled'].includes(p.status)&&!shipOf(p.id)).length;const s=$('#tSub');if(s)s.textContent=`${open.length} open · ${open.filter(isLate).length} late · ${all.filter(x=>stI(x)===AT('Arrived')).length} to check · ${loose} PO${loose===1?'':'s'} not in an invoice`;},
   body(){
     const loose=list('pos').filter(p=>!['Received','Cancelled'].includes(p.status)&&!shipOf(p.id)).sort(byDateDesc);
     [...SELW].forEach(id=>{if(!loose.some(p=>p.id===id))SELW.delete(id);});
-    const wHTML=loose.length?`<div class="card" style="margin-bottom:18px"><div class="card-h"><h3>POs not in an invoice yet</h3><span class="cnt">${loose.length}</span><span class="sp"></span>${SELW.size?`<button class="btn sm primary w" data-act="shipSel">${svg('plus')}Add ${SELW.size} to an invoice</button>`:''}</div>${loose.map(p=>`<div class="rg"><label class="ck"><input type="checkbox" data-selw="${p.id}"${SELW.has(p.id)?' checked':''} aria-label="Select ${esc(p.no)}"></label><div class="m" role="button" tabindex="0" data-open="po:${p.id}" style="cursor:pointer"><b><span class="mono">${esc(p.no)}</span> · ${esc(vName(p.vendorId))}</b><small>${p.status} · ${payState(p)||'—'} · ${money(poTotal(p),p.currency)}${p.shipBy?` · dispatch by <span class="${p.shipBy<today()?'bad-t':''}">${fdate(p.shipBy)}</span>`:''}</small></div><button class="btn sm w" data-act="poShip" data-id="${p.id}">Add to invoice</button></div>`).join('')}</div>`:'';
+    const wHTML=loose.length?`<div class="card" style="margin-bottom:18px"><div class="card-h"><h3>POs not in an invoice yet</h3><span class="cnt">${loose.length}</span><span class="sp"></span>${SELW.size?`<button class="btn sm primary w" data-act="shipSel">${svg('plus')}Add ${SELW.size} to an invoice</button>`:''}</div>${loose.map(p=>`<div class="rg"><label class="ck"><input type="checkbox" data-selw="${p.id}"${SELW.has(p.id)?' checked':''} aria-label="Select ${esc(p.no)}"></label><div class="m" role="button" tabindex="0" data-open="po:${p.id}" style="cursor:pointer"><b><span class="mono">${esc(p.no)}</span> · ${esc(vName(p.vendorId))}</b><small>${packBy(p)?`<span class="${p.handedDate?'ok-t':'warn-t'}">${p.handedDate?'with':'going to'} ${esc(vName(p.packWith))}</span> · `:''}${p.status} · ${payState(p)||'—'} · ${money(poTotal(p),p.currency)}${p.shipBy?` · dispatch by <span class="${p.shipBy<today()?'bad-t':''}">${fdate(p.shipBy)}</span>`:''}</small></div><button class="btn sm w" data-act="poShip" data-id="${p.id}">Add to invoice</button></div>`).join('')}</div>`:'';
     if(tview()==='board'){
       const act=list('shipments').filter(s=>!invDone(s)),done=list('shipments').filter(invDone).length;
       return wHTML+(act.length?`<div class="board">${SHIP_ST.slice(0,AT('Checked')).map(stg=>{const c=act.filter(s=>normStage(s.status)===stg).sort((a,b)=>num(a.no)-num(b.no));return `<div class="col"><div class="col-h"><span class="st t-${TONE[stg]||'gray'}">${esc(stg)}</span><span class="cnt">${c.length}</span></div>${c.map(invCard).join('')}</div>`;}).join('')}</div>`:emptyBox('No open invoices','Start one with New invoice, then add POs to it.',RO?'':`<button class="btn primary" data-act="newShip">${svg('plus')}New invoice</button>`))+(done?`<p class="hint">${done} checked or closed invoice${done>1?'s':''} · <button class="lnk" data-act="setUI" data-k="tview" data-v="list" data-full="1">see in list</button></p>`:'');
@@ -1257,6 +1336,67 @@ function invCard(s){
    <div class="ft"><span class="${late?'bad-t':'muted'}" style="font-size:12.5px">${s.eta&&i<AT('Arrived')?(late?'Late · ETA ':'ETA ')+fdate(s.eta):''}</span><span class="sp"></span>${invBtn(s)}</div></div>`;
 }
 
+/* ---------- all items ---------- */
+let ITLIM=200;
+function itemsFiltered(){
+  const all=itemRows(),q=(UI.itq||'').toLowerCase().trim(),W=q.split(/\s+/).filter(Boolean),n=normPN(q);
+  const base=all.filter(x=>(!UI.itcat||(UI.itcat==='__none'?!x.catId||!S.categories[x.catId]:x.catId===UI.itcat))&&(!UI.itven||(x.vendorId||'')===UI.itven)&&(!q||(()=>{const h=[x.partNo,x.name,x.ref,x.inv,vName(x.vendorId),x.customer,catName(x.catId),x.sub].join(' ').toLowerCase();return W.every(w=>h.includes(w))||(n.length>=3&&normPN(x.partNo).includes(n));})()));
+  const P={Open:x=>x.status!=='Received',All:()=>true};IT_ST.forEach(s=>{P[s]=x=>x.status===s;});
+  if(!P[UI.itst])UI.itst='Open';
+  return {all,base,P,rows:base.filter(P[UI.itst])};
+}
+V.items={frame:()=>`
+  <div class="ph"><div><h2 class="ph-t">All items</h2><p class="ph-s" id="itSub"></p></div><div class="ph-a"><div class="seg2"><button data-act="setUI" data-k="itview" data-v="lines" aria-pressed="${UI.itview!=='product'}" data-full="1">Lines</button><button data-act="setUI" data-k="itview" data-v="product" aria-pressed="${UI.itview==='product'}" data-full="1">By product</button></div><button class="btn" data-act="itemsXls">${svg('xls')}Excel</button><button class="btn w" data-act="newArrival">${svg('send')}New arrival list</button></div></div>
+  <div id="vbody"></div>`,
+  after(){const a=itemRows(),c=s=>a.filter(x=>x.status===s),pc=arr=>fmtQ(sum(arr,x=>x.qty));const e=$('#itSub');const ol=a.filter(x=>x.status!=='Received').length;if(e)e.textContent=`${ol} open line${ol===1?'':'s'} · ${pc(c('To order'))} pcs to order · ${pc(c('Ordered').concat(c('At other vendor'),c('Draft PO')))} pcs ordered · ${pc(c('On the way'))} pcs on the way`;},
+  body(){
+    const {base,P,rows}=itemsFiltered(),cnt=k=>base.filter(P[k]).length;
+    const vs=[...new Set(itemRows().map(x=>x.vendorId||''))].sort((a,b)=>vName(a).localeCompare(vName(b)));
+    const tabs=['Open',...IT_ST.filter(s=>cnt(s)||['To order','Ordered','On the way'].includes(s)),'All'];
+    const top=`<div class="toolbar">${sbox('itq','Search part no, description, PO, invoice, vendor, customer')}<select class="in" data-ui="itcat" id="itcat" aria-label="Category"><option value="">All categories</option>${opts(cats().map(c=>[c.id,c.name]),UI.itcat)}<option value="__none"${UI.itcat==='__none'?' selected':''}>Uncategorised</option></select><select class="in" data-ui="itven" id="itven" aria-label="Vendor"><option value="">All vendors</option>${opts(vs.map(v=>[v,v?vName(v):'No vendor yet']),UI.itven)}</select></div><div class="tabs">${tabs.map(k=>tab('itst',k,k,cnt(k))).join('')}</div>`;
+    if(!rows.length)return top+emptyBox(itemRows().length?'Nothing here':'No items yet',itemRows().length?'Try another tab or clear the search.':'Parts appear here when you add demands and POs.');
+    if(UI.itview==='product'){
+      const g=itemGroups(rows),PC='36px minmax(190px,1.6fr) minmax(100px,.9fr) 92px 92px 100px 92px minmax(110px,1fr)';let lc=null;
+      return top+`<div class="dt" style="--cols:${PC}"><div class="dt-h"><span></span><span>Part</span><span>Category</span><span class="r">To order</span><span class="r">Ordered</span><span class="r">On the way</span><span class="r">Received</span><span>Vendors</span></div>${g.map(e=>{let gh='';if(catName(e.catId)!==lc){lc=catName(e.catId);gh=`<div class="dt-g"><b>${esc(lc)}</b><small>${g.filter(x=>catName(x.catId)===lc).length}</small></div>`;}const c=v=>v?fmtQ(v):'<span class="faint">—</span>';
+        return gh+`<div class="dt-r" data-open="${e.productId?'product:'+e.productId:e.open}"><span class="lead">${svg('items')}</span><div class="cm"><div class="t"><span class="mono">${esc(e.partNo||'—')}</span></div><div class="s">${esc(e.name||'')}</div></div><div class="hm ell">${esc(catName(e.catId))}</div><div class="hm r num ${e.toOrder?'warn-t':''}">${c(e.toOrder)}</div><div class="hm r num">${c(e.ordered)}</div><div class="hm r num">${c(e.onWay)}</div><div class="hm r num">${c(e.received)}${e.short?`<span class="sub2 bad-t">${fmtQ(e.short)} short</span>`:''}</div><div class="hm ell">${e.vendors.map(v=>esc(vName(v)||'—')).join(', ')}</div><div class="c-meta">${e.toOrder?`<span class="warn-t">${fmtQ(e.toOrder)} to order</span>`:''}${e.ordered?`<span>${fmtQ(e.ordered)} ordered</span>`:''}${e.onWay?`<span>${fmtQ(e.onWay)} on the way</span>`:''}${e.received?`<span>${fmtQ(e.received)} received</span>`:''}</div></div>`;}).join('')}</div><p class="hint">${g.length} part${g.length===1?'':'s'}</p>`;
+    }
+    const IC='36px minmax(190px,1.6fr) minmax(100px,.9fr) 96px minmax(110px,1fr) minmax(140px,1.2fr) 104px 128px';
+    const grp=UI.itst==='Open'||UI.itst==='All',ordered=grp?IT_ST.flatMap(s=>rows.filter(x=>x.status===s).sort((a,b)=>(b.date||'').localeCompare(a.date||''))):rows.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    const show=ordered.slice(0,ITLIM);let ls=null;
+    return top+`<div class="dt" style="--cols:${IC}"><div class="dt-h"><span></span><span>Part</span><span>Category</span><span class="r">Qty</span><span>Vendor</span><span>PO / demand</span><span class="r">Price</span><span>Status</span></div>${show.map(x=>{let gh='';if(grp&&x.status!==ls){ls=x.status;const gr=rows.filter(y=>y.status===ls);gh=`<div class="dt-g"><b>${esc(ls)}</b><small>${gr.length} line${gr.length>1?'s':''} · ${fmtQ(sum(gr,y=>y.qty))} pcs</small></div>`;}
+      const qty=x.recv!=null&&x.recv!==x.qty?`${fmtQ(x.recv)}<span class="sub2">of ${fmtQ(x.qty)}</span>`:fmtQ(x.qty);
+      return gh+`<div class="dt-r" data-open="${x.open}"><span class="lead t-${TONE[x.status]||'gray'}">${svg(x.status==='To order'?'cart':x.status==='On the way'||x.status==='Arrived'?'track':'items')}</span><div class="cm"><div class="t"><span class="mono">${esc(x.partNo||'—')}</span>${x.customer?` <span class="muted" style="font-weight:400;font-size:12.5px">· ${esc(x.customer)}</span>`:''}</div><div class="s">${esc(x.name||'')}</div></div><div class="hm ell">${esc(catName(x.catId))}</div><div class="hm r num">${qty}</div><div class="hm ell">${x.vendorId?esc(vName(x.vendorId)):'<span class="warn-t">No vendor</span>'}</div><div class="hm"><span class="mono">${esc(x.ref)}</span><span class="sub2 ell">${esc(x.sub)}</span></div><div class="hm r num">${x.price?money(x.price,x.currency):'<span class="faint">—</span>'}</div><div>${st(x.status)}</div><div class="c-meta"><span><b style="color:var(--ink)">${fmtQ(x.recv!=null?x.recv:x.qty)} pcs</b></span><span>${esc(x.ref)}${x.vendorId?' · '+esc(vName(x.vendorId)):''}</span><span>${esc(x.sub)}</span></div></div>`;}).join('')}</div>
+    ${ordered.length>ITLIM?`<p class="hint">Showing ${ITLIM} of ${ordered.length} lines · <button class="lnk" data-act="itemsMore">show all</button></p>`:`<p class="hint">${ordered.length} line${ordered.length===1?'':'s'} · ${fmtQ(sum(ordered,x=>x.qty))} pcs</p>`}`;
+  }
+};
+function itemGroups(rows){
+  const g={};
+  rows.forEach(x=>{const k=x.productId||('x'+normPN(x.partNo||x.name));const e=g[k]||(g[k]={k,productId:x.productId,partNo:x.partNo,name:x.name,catId:x.catId,open:x.open,toOrder:0,ordered:0,onWay:0,received:0,short:0,vendors:[]});
+    if(x.status==='To order')e.toOrder+=x.qty;else if(['Draft PO','Ordered','At other vendor'].includes(x.status))e.ordered+=x.qty;else if(['On the way','Arrived'].includes(x.status))e.onWay+=x.qty;else{e.received+=x.recv!=null?x.recv:x.qty;if(x.status==='Short')e.short+=x.qty-(x.recv||0);}
+    if(!e.vendors.includes(x.vendorId||''))e.vendors.push(x.vendorId||'');});
+  return Object.values(g).sort((a,b)=>catName(a.catId).localeCompare(catName(b.catId))||String(a.partNo).localeCompare(String(b.partNo)));
+}
+async function itemsExcel(){
+  const {rows}=itemsFiltered();if(!rows.length)return toast('Nothing to export here','bad');
+  toast('Making the Excel file…');
+  try{
+    const X=await loadExcel(),s=S.settings,wb=new X.Workbook();wb.creator=s.shop;wb.created=new Date();
+    const byP=UI.itview==='product',ws=wb.addWorksheet(byP?'By product':'All items',{pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});
+    const GREEN='FF0E4F44',LINE='FFD5DBD6',fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}}),box={top:{style:'thin',color:{argb:LINE}},left:{style:'thin',color:{argb:LINE}},bottom:{style:'thin',color:{argb:LINE}},right:{style:'thin',color:{argb:LINE}}};
+    const cols=byP?[['Part No',24],['Description',34],['Category',18],['To order',11],['Ordered',11],['On the way',12],['Received',11],['Short',9],['Vendors',28]]
+      :[['Status',15],['Part No',24],['Description',32],['Category',18],['Qty',9],['Received',10],['Unit price',12],['Currency',9],['Vendor',18],['PO / Demand',13],['Where',26],['Date',12],['Customer',18]];
+    ws.columns=cols.map(c=>({width:c[1]}));const last=String.fromCharCode(64+cols.length);
+    ws.mergeCells(`A1:${last}1`);const t=ws.getCell('A1');t.value=`${byP?'ITEMS BY PRODUCT':'ALL ITEMS'} · ${UI.itst}`;t.font={bold:true,size:15,color:{argb:'FFFFFFFF'}};t.fill=fill(GREEN);t.alignment={vertical:'middle',indent:1};ws.getRow(1).height=28;
+    ws.mergeCells(`A2:${last}2`);ws.getCell('A2').value=[s.shop,longDate(today()),UI.itq?'Search: '+UI.itq:'',UI.itcat?'Category: '+(UI.itcat==='__none'?'Uncategorised':catName(UI.itcat)):'',UI.itven?'Vendor: '+vName(UI.itven):''].filter(Boolean).join('  ·  ');ws.getCell('A2').font={size:10,color:{argb:'FFE7CD85'}};ws.getCell('A2').fill=fill(GREEN);
+    const hr=ws.getRow(4);cols.forEach((c,i)=>{const cell=hr.getCell(i+1);cell.value=c[0];cell.font={bold:true,color:{argb:'FFFFFFFF'},size:10};cell.fill=fill(GREEN);cell.border=box;});
+    const data=byP?itemGroups(rows).map(e=>[e.partNo,e.name||'',catName(e.catId),e.toOrder||null,e.ordered||null,e.onWay||null,e.received||null,e.short||null,e.vendors.map(v=>vName(v)||'—').join(', ')])
+      :rows.slice().sort((a,b)=>IT_ST.indexOf(a.status)-IT_ST.indexOf(b.status)||(b.date||'').localeCompare(a.date||'')).map(x=>[x.status,x.partNo,x.name||'',catName(x.catId),x.qty,x.recv,x.price||null,x.price?x.currency:'',vName(x.vendorId)||'',x.ref,x.sub,x.date||'',x.customer||'']);
+    data.forEach((vals,i)=>{const row=ws.getRow(5+i);vals.forEach((v,j)=>{const c=row.getCell(j+1);c.value=v===''?null:v;c.border=box;});row.getCell(byP?1:2).font={name:'Consolas',bold:true};});
+    ws.autoFilter={from:{row:4,column:1},to:{row:4+data.length,column:cols.length}};ws.views=[{state:'frozen',ySplit:4}];
+    saveFile(`${byP?'Items by product':'All items'} ${UI.itst} ${today()}.xlsx`,await wb.xlsx.writeBuffer());
+  }catch(e){console.warn(e);toast('Could not make the Excel file. Check the internet once (the Excel tool loads the first time), then try again.','bad');}
+}
+
 /* ---------- products ---------- */
 V.products={frame:()=>`
   <div class="ph"><div><h2 class="ph-t">Products</h2><p class="ph-s" id="iSub"></p></div><div class="ph-a"><button class="btn w" data-act="manageCats">Categories</button><button class="btn primary w" data-act="newProduct">${svg('plus')}Product</button></div></div>
@@ -1284,7 +1424,7 @@ V.vendors={frame:()=>`
     const rows=vendorsSorted().filter(v=>!q||[v.name,v.platform,v.city,v.contact,v.wechat,v.phone].join(' ').toLowerCase().includes(q));
     const VC='36px minmax(180px,1.5fr) minmax(120px,1fr) 70px 170px 110px 96px';
     return rows.length?`<div class="dt" style="--cols:${VC}"><div class="dt-h"><span></span><span>Vendor</span><span>Contact</span><span class="r">POs</span><span class="r">Balance</span><span>Lead time</span><span>Rating</span></div>${rows.map(v=>{const L=vendorLedger(v.id),n=list('pos').filter(p=>p.vendorId===v.id&&p.status!=='Cancelled').length,lt=leadTime(v.id);
-      return `<div class="dt-r" data-open="vendor:${v.id}"><span class="lead t-brand">${esc((v.name||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span><div class="cm"><div class="t">${esc(v.name)}${v.sample?EX:''}</div><div class="s">${esc([v.platform,v.city,v.currency].filter(Boolean).join(' · '))}</div></div><div class="hm ell">${esc([v.contact,v.wechat?'WeChat '+v.wechat:'',v.phone].filter(Boolean).join(' · ')||'—')}</div><div class="hm r num">${n}</div><div class="hm r num">${L.pkr>0.5?`<b style="font-weight:600" class="bad-t">${rs(L.pkr)}</b>`:L.pkr<-0.5?`<span class="ok-t">${rs(-L.pkr)} credit</span>`:'<span class="faint">Settled</span>'}<span class="sub2">${esc(balText(L))}</span></div><div class="hm">${lt!=null?lt+' days':'<span class="faint">—</span>'}</div><div style="color:var(--gold);letter-spacing:1px;white-space:nowrap" aria-label="Rating ${v.rating||0} of 5">${v.rating?'★'.repeat(v.rating)+'<span class="faint">'+'★'.repeat(5-v.rating)+'</span>':'<span class="faint">—</span>'}</div><div class="c-meta"><span>${n} POs</span><span>${esc(balText(L))}</span>${lt!=null?`<span>${lt} days lead time</span>`:''}</div></div>`;}).join('')}</div>`:emptyBox(list('vendors').length?'No vendors match':'No vendors yet','Add your suppliers so POs and payments can be tracked by vendor.');
+      return `<div class="dt-r" data-open="vendor:${v.id}"><span class="lead t-brand">${esc((v.name||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span><div class="cm"><div class="t">${esc(v.name)}${v.sample?EX:''}</div><div class="s">${esc([v.platform,v.city,v.currency].filter(Boolean).join(' · '))}${packList(v.id).length?` · <span class="vio-t">packing ${packList(v.id).length} PO${packList(v.id).length>1?'s':''} from others</span>`:''}</div></div><div class="hm ell">${esc([v.contact,v.wechat?'WeChat '+v.wechat:'',v.phone].filter(Boolean).join(' · ')||'—')}</div><div class="hm r num">${n}</div><div class="hm r num">${L.pkr>0.5?`<b style="font-weight:600" class="bad-t">${rs(L.pkr)}</b>`:L.pkr<-0.5?`<span class="ok-t">${rs(-L.pkr)} credit</span>`:'<span class="faint">Settled</span>'}<span class="sub2">${esc(balText(L))}</span></div><div class="hm">${lt!=null?lt+' days':'<span class="faint">—</span>'}</div><div style="color:var(--gold);letter-spacing:1px;white-space:nowrap" aria-label="Rating ${v.rating||0} of 5">${v.rating?'★'.repeat(v.rating)+'<span class="faint">'+'★'.repeat(5-v.rating)+'</span>':'<span class="faint">—</span>'}</div><div class="c-meta"><span>${n} POs</span><span>${esc(balText(L))}</span>${lt!=null?`<span>${lt} days lead time</span>`:''}</div></div>`;}).join('')}</div>`:emptyBox(list('vendors').length?'No vendors match':'No vendors yet','Add your suppliers so POs and payments can be tracked by vendor.');
   }
 };
 
@@ -1423,6 +1563,8 @@ function poEditor(id,preset){
       </div><aside class="side-cards">
         <div class="card"><div class="card-b" id="po_sum"></div></div>
         ${saved?`<div class="card"><div class="card-h"><h3>Payments</h3><span class="cnt">${pays.length}</span></div>${pays.length?`<div class="card-b" style="padding-top:6px;padding-bottom:6px"><table class="tbl">${pays.map(x=>`<tr class="click" data-open="pay:${x.id}"><td>${fdate(x.date)}<span class="sub2">${esc(x.method||'')}${x.ref?' · '+esc(x.ref):''}</span></td><td class="r"><b style="font-weight:600">${money(x.amount,x.currency)}</b><span class="sub2">${rs(x.pkr)}</span></td></tr>`).join('')}</table></div>`:'<div class="card-b muted" style="font-size:13px">No payments yet.</div>'}</div>
+        <div class="card"><div class="card-h"><h3>Delivery</h3></div><div class="card-b">${F.sel('po_pack','Vendor sends the goods to',`<option value="">Forwarder (ships it himself)</option>`+opts(vendorsSorted().filter(v=>v.id!==p.vendorId).map(v=>[v.id,v.name+' · packs with his goods']),p.packWith||''))}
+          ${packBy(p)?`<div style="margin-top:12px">${p.handedDate?`<p style="margin:0 0 10px;font-size:13px"><span class="ok-t">With ${esc(vName(p.packWith))} since ${fdate(p.handedDate)}</span> · <button class="lnk" id="po_unhand">undo</button></p>`:`<p class="muted" style="margin:0 0 10px;font-size:13px">Not with ${esc(vName(p.packWith))} yet.</p><button class="btn block w" id="po_hand" style="margin-bottom:8px">${svg('check')}${esc(vName(p.packWith))} has received it</button>`}<div style="display:flex;gap:8px"><button class="btn sm" id="po_tellA" style="flex:1;min-width:0">${svg('send')}Tell ${esc(shortV(p.vendorId))}</button><button class="btn sm" id="po_tellB" style="flex:1;min-width:0">${svg('send')}Tell ${esc(shortV(p.packWith))}</button></div></div>`:'<p class="hint" style="margin:8px 0 0">Pick another vendor if this vendor should deliver to him, so he packs it with his goods and ships together.</p>'}</div></div>
         <div class="card"><div class="card-h"><h3>Invoice</h3></div><div class="card-b">${sh?`<button class="linkcard" data-open="ship:${sh.id}"><span class="lead t-${isLate(sh)?'bad':TONE[normStage(sh.status)]||'gray'}">${svg('track')}</span><span style="flex:1;min-width:0"><b>${esc(invLabel(sh))}</b> · ${esc(normStage(sh.status))}<span class="sub2 ell">${esc(sh.forwarder||sh.mode||'')}${sh.eta?' · ETA '+fdate(sh.eta):''}</span></span>${svg('chev')}</button>`:`<p class="muted" style="margin:0 0 10px;font-size:13px">Not in an invoice yet.</p><button class="btn block w" id="po_ship">${svg('track')}Add to invoice</button>`}</div></div>
         <div class="card"><div class="card-h"><h3>Landed cost per piece</h3><span class="sp"></span><small class="muted">${fmtQ(S.settings.margin)}% margin</small></div><div class="card-b" id="po_landed" style="padding-top:6px"></div></div>`:''}
       </aside></div>`,
@@ -1483,6 +1625,11 @@ function poEditor(id,preset){
         r.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const i=p.items.findIndex(x=>x.id===b.dataset.rm);const gone=p.items[i];p.items.splice(i,1);renderItems();touch();toast(`Line removed`,{action:{label:'Undo',fn:()=>{p.items.splice(i,0,gone);renderItems();touch();}}});});
         hookNew('po_vendor','vendor');
         const shb=$('#po_ship',r);if(shb)shb.onclick=()=>{if(!flush())return;shipQuick([p.id]);};
+        const pk=$('#po_pack',r);if(pk)pk.addEventListener('change',()=>{p.packWith=pk.value||null;if(!p.packWith)p.handedDate=null;if(flush())paint();});
+        const hd=$('#po_hand',r);if(hd)hd.onclick=()=>{p.handedDate=today();if(flush()){paint();toast(`${p.no} is now with ${vName(p.packWith)}`);}};
+        const uh=$('#po_unhand',r);if(uh)uh.onclick=()=>{p.handedDate=null;if(flush())paint();};
+        const ta=$('#po_tellA',r);if(ta)ta.onclick=()=>{flush();shareDrawer(`Delivery note · ${p.no}`,deliverText(p),(get('vendors',p.vendorId)||{}).phone);};
+        const tb=$('#po_tellB',r);if(tb)tb.onclick=()=>{flush();packShare(p.packWith);};
         $('#po_send',r).onclick=()=>{if(!p.vendorId)return fieldErr('po_vendor','Pick the vendor first');if(!p.items.length)return toast('Add parts first','bad');flush();const v=get('vendors',p.vendorId)||{};
           shareDrawer(`Send ${p.no}`,poText(p),v.phone,()=>{if(p.status==='Draft'){p.status='Sent';flush();toast(`${p.no} marked as Sent`);}},[{label:'Excel',icon:'xls',fn:()=>poExcel(p)},{label:'PDF',icon:'pdf',fn:()=>savePDF(p)}]);};
         const xl=$('#po_xlsx',r);if(xl)xl.onclick=()=>{if(!p.vendorId)return fieldErr('po_vendor','Pick the vendor first');if(!p.items.length)return toast('Add parts first','bad');flush();poExcel(p);};
@@ -1517,6 +1664,7 @@ function poText(p){
   if(num(p.discount))L.push(`Discount: -${moneyCode(p.discount,p.currency)}`);
   L.push(`TOTAL: ${moneyCode(poTotal(p),p.currency)}`);
   if(s.shipMark)L.push('',`Shipping mark: ${s.shipMark}`);
+  if(packBy(p))L.push('','DELIVER TO 送货到:',...addrLines(get('vendors',p.packWith)||{}),'Please deliver to this supplier. He will pack it with my goods. 请把货送到这个供应商，他会和我的货一起打包。');
   if(p.shipBy)L.push(`Please dispatch by: ${longDate(p.shipBy)}`);
   if(s.poNote)L.push('',s.poNote);if(p.note)L.push(p.note);
   L.push('',`Thank you - ${s.shop}`);return L.join('\n');
@@ -1583,18 +1731,21 @@ function payDrawer(id,ctx){
 /* add one or more POs to an open invoice, or start a new one */
 function shipQuick(poIds){
   const pos=poIds.map(id=>get('pos',id)).filter(Boolean);if(!pos.length)return;
+  const vids=new Set(pos.map(p=>p.vendorId)),packers=new Set(pos.map(packBy).filter(Boolean));
+  const extra=list('pos').filter(q=>!poIds.includes(q.id)&&!['Received','Cancelled','Draft'].includes(q.status)&&!shipOf(q.id)&&((packBy(q)&&vids.has(packBy(q)))||packers.has(q.vendorId))).sort(byDateDesc);
   const open=list('shipments').filter(s=>stI(s)<AT('Arrived')).sort((a,b)=>num(b.no)-num(a.no));
   const fw=LAST.forwarder||(S.settings.forwarders||[])[0]||'',md=LAST.mode||'Air cargo';
   openDrawer(()=>({kind:'modal',title:`Add ${pos.map(p=>esc(p.no)).join(', ')} to an invoice`,sub:[...new Set(pos.map(p=>vName(p.vendorId)))].map(esc).join(', '),
     body:`${open.map((s,i)=>`<label class="chk"><input type="radio" name="iq_t" value="${s.id}"${i===0?' checked':''}><span style="flex:1"><b>${esc(invLabel(s))}</b> ${st(normStage(s.status))}<span class="sub2">${(s.poIds||[]).length} PO(s) · ${esc([s.forwarder,s.mode].filter(Boolean).join(' · ')||'forwarder not set')}</span></span></label>`).join('')}
       <label class="chk"><input type="radio" name="iq_t" value="__new"${open.length?'':' checked'}><span><b>New invoice</b><span class="sub2">Starts as Open. You can add more POs to it later.</span></span></label>
-      <div id="iq_new" class="form" style="margin-top:12px">${F.text('iq_no','Invoice no',nextInvNo(),'inputmode="numeric"')}${F.text('iq_name','Name (optional)','','placeholder="e.g. TANG November lot"')}${F.text('iq_fwd','Forwarder',fw,'list="fwdQ"')}${F.sel('iq_mode','Mode',opts(MODES,md))}</div><datalist id="fwdQ">${forwarders().map(f=>`<option value="${esc(f)}">`).join('')}</datalist>`,
+      <div id="iq_new" class="form" style="margin-top:12px">${F.text('iq_no','Invoice no',nextInvNo(),'inputmode="numeric"')}${F.text('iq_name','Name (optional)','','placeholder="e.g. TANG November lot"')}${F.text('iq_fwd','Forwarder',fw,'list="fwdQ"')}${F.sel('iq_mode','Mode',opts(MODES,md))}</div><datalist id="fwdQ">${forwarders().map(f=>`<option value="${esc(f)}">`).join('')}</datalist>
+      ${extra.length?`<div class="dw-sec"><h4>Packed together · also add</h4>${extra.map(q=>`<label class="chk"><input type="checkbox" class="iq_x" value="${q.id}" checked><span style="flex:1"><b class="mono">${esc(q.no)}</b> · ${esc(vName(q.vendorId))}<span class="sub2">${packBy(q)?`packed by ${esc(vName(q.packWith))}${q.handedDate?' · already with him':' · <span class="warn-t">not with him yet</span>'}`:`${esc(vName(q.vendorId))} packs ${pos.filter(x=>packBy(x)===q.vendorId).map(x=>esc(x.no)).join(', ')}`} · ${(q.items||[]).length} lines</span></span></label>`).join('')}</div>`:''}`,
     foot:`<span class="sp"></span><button class="btn" data-act="back">Cancel</button><button class="btn primary" id="iq_go" data-primary>${svg('plus')}Add to invoice</button>`,
     mount(r){
       const sync=()=>{$('#iq_new',r).style.display=radioVal('iq_t')==='__new'?'':'none';};
       $$('input[name=iq_t]',r).forEach(e=>e.addEventListener('change',sync));sync();
       $('#iq_go',r).onclick=()=>{
-        const t=radioVal('iq_t');
+        const t=radioVal('iq_t');$$('.iq_x:checked',r).forEach(e=>{const q=get('pos',e.value);if(q&&!pos.includes(q))pos.push(q);});
         if(t&&t!=='__new'){const s=cp(get('shipments',t));pos.forEach(p=>{if(!s.poIds.includes(p.id))s.poIds.push(p.id);});back();saveShip(s,s.status);SELW.clear();toast(`Added to ${invLabel(s)}`);return;}
         const no=val('iq_no')||nextInvNo();if(list('shipments').some(x=>String(x.no)===no))return fieldErr('iq_no',`INVOICE NO ${no} already exists`);
         const s={id:uid(),no,name:val('iq_name'),forwarder:val('iq_fwd'),mode:val('iq_mode'),tracking:'',status:'Open',shipDate:'',eta:'',cartons:'',weight:'',cbm:'',ratePerKg:'',freight:0,duty:0,other:0,poIds:pos.map(p=>p.id),history:[],note:''};
@@ -1631,7 +1782,7 @@ function shipDrawer(id,preset){
       ${F.text('sh_no','Invoice no',s.no,'inputmode="numeric"')}${F.text('sh_name','Name (optional)',s.name,'placeholder="Shown instead of INVOICE NO"')}
       ${F.text('sh_fwd','Forwarder / cargo company',s.forwarder,'list="fwdS"')}${F.sel('sh_mode','Mode',opts(MODES,s.mode))}${F.text('sh_trk','Tracking / bill no',s.tracking,'autocomplete="off" spellcheck="false"')}${F.sel('sh_status','Stage',opts(SHIP_ST,normStage(s.status)))}${F.date('sh_date','Left China',s.shipDate)}${F.date('sh_eta','Expected arrival',s.eta)}
     </div></div><datalist id="fwdS">${forwarders().map(f=>`<option value="${esc(f)}">`).join('')}</datalist>
-    <div class="dw-sec"><h4>POs in this invoice</h4><div id="sh_pos">${cand.length?cand.map(p=>`<label class="chk"><input type="checkbox" value="${p.id}" ${(s.poIds||[]).includes(p.id)?'checked':''}><span style="flex:1"><b class="mono">${esc(p.no)}</b> · ${esc(vName(p.vendorId))}<span class="sub2">${p.status} · ${(p.items||[]).length} lines · ${money(poTotal(p),p.currency)} · ${payState(p)||'—'}</span></span></label>`).join(''):'<p class="hint" style="margin:0">No open POs to add. Make POs first, then add them here.</p>'}</div></div>
+    <div class="dw-sec"><h4>POs in this invoice</h4><div id="sh_pos">${cand.length?cand.map(p=>`<label class="chk"><input type="checkbox" value="${p.id}" ${(s.poIds||[]).includes(p.id)?'checked':''}><span style="flex:1"><b class="mono">${esc(p.no)}</b> · ${esc(vName(p.vendorId))}<span class="sub2">${packBy(p)?`packed by ${esc(vName(p.packWith))} · `:''}${p.status} · ${(p.items||[]).length} lines · ${money(poTotal(p),p.currency)} · ${payState(p)||'—'}</span></span></label>`).join(''):'<p class="hint" style="margin:0">No open POs to add. Make POs first, then add them here.</p>'}</div></div>
     <div class="dw-sec"><h4>Size and costs (Rs)</h4><div class="form c3">${F.num('sh_ctn','Cartons',s.cartons)}${F.num('sh_kg','Weight (kg)',s.weight)}${F.num('sh_cbm','Volume (CBM)',s.cbm)}${F.num('sh_rate','Rate per kg',s.ratePerKg)}${F.num('sh_freight','Freight total',s.freight||'')}${F.num('sh_duty','Customs / duty',s.duty||'')}${F.num('sh_other','Local delivery / other',s.other||'')}</div><p class="hint" id="sh_costHint"></p></div>
     ${isNew?'':`<div class="dw-sec"><h4>Freight payments<span class="sp"></span><button class="btn xs w" id="sh_pay" style="text-transform:none;letter-spacing:0">${svg('plus')}Pay freight</button></h4>${pays.length?`<table class="tbl">${pays.map(y=>`<tr class="click" data-open="pay:${y.id}"><td>${fdate(y.date)} · ${esc(y.method||'')}</td><td class="r"><b style="font-weight:600">${rs(y.pkr)}</b></td></tr>`).join('')}</table>`:'<p class="hint" style="margin:0">No freight paid yet.</p>'}</div>
     <div class="dw-sec"><h4>History</h4>${(s.history||[]).length?`<table class="tbl">${[...s.history].reverse().map(hh=>`<tr><td style="width:90px" class="muted">${fdate(hh.date)}</td><td><b style="font-weight:500">${esc(normStage(hh.status))}</b>${hh.note?`<span class="sub2">${esc(hh.note)}</span>`:''}</td></tr>`).join('')}</table>`:'<p class="hint" style="margin:0">No updates yet.</p>'}</div>`}
@@ -1663,7 +1814,7 @@ function invCheck(id){
     return {kind:'wide',fresh:true,title:`Check items · ${esc(invLabel(s))}`,sub:'Type how many pieces arrived. Leave a box empty until you have counted it.',
     body:`<div class="info-row" id="ck_sum"></div>
       <div style="display:flex;gap:8px;margin:12px 0 4px;flex-wrap:wrap" class="w"><button class="btn sm" id="ck_all">${svg('check')}Fill empty boxes as fully arrived</button><span class="sp"></span><button class="btn sm" id="ck_arr">${svg('dl')}Arrival lists</button></div>
-      ${pos.length?pos.map(p=>{const L=landed(p);return `<div class="dt" style="margin-top:14px"><div class="dt-g"><b class="mono">${esc(p.no)}</b><small>${esc(vName(p.vendorId))} · ${(p.items||[]).length} lines</small></div><div class="card-b" style="padding:4px 12px"><div class="scroll"><table class="tbl"><thead><tr><th>Part no</th><th>Description</th><th class="r">Ordered</th><th class="r">Arrived</th><th>Check</th><th class="r">Landed / pc</th></tr></thead><tbody>${(p.items||[]).map((it,k)=>{const [t,tone]=stateOf(it);const dm=it.demandId&&get('demands',it.demandId);return `<tr data-po="${p.id}" data-it="${it.id}"><td class="mono">${esc(it.partNo||'—')}</td><td>${esc(it.name||'')}${dm&&dm.customer?`<span class="sub2">for ${esc(dm.customer)}</span>`:''}</td><td class="r">${fmtQ(it.qty)}</td><td class="r"><input class="in num ck-in w" style="width:92px;height:34px;text-align:right" value="${esc(it.recvQty??'')}" placeholder="—" inputmode="decimal" aria-label="Arrived quantity for ${esc(it.partNo||'part')}"></td><td class="ck-st"><span class="st t-${tone}">${esc(t)}</span></td><td class="r">${rs(L[k].unit)}</td></tr>`;}).join('')}</tbody></table></div></div></div>`;}).join(''):emptyBox('No POs in this invoice','Add POs to the invoice first.')}`,
+      ${pos.length?pos.map(p=>{const L=landed(p);return `<div class="dt" style="margin-top:14px"><div class="dt-g"><b class="mono">${esc(p.no)}</b><small>${esc(vName(p.vendorId))} · ${(p.items||[]).length} lines${packBy(p)?` · packed by ${esc(vName(p.packWith))}`:''}</small></div><div class="card-b" style="padding:4px 12px"><div class="scroll"><table class="tbl"><thead><tr><th>Part no</th><th>Description</th><th class="r">Ordered</th><th class="r">Arrived</th><th>Check</th><th class="r">Landed / pc</th></tr></thead><tbody>${(p.items||[]).map((it,k)=>{const [t,tone]=stateOf(it);const dm=it.demandId&&get('demands',it.demandId);return `<tr data-po="${p.id}" data-it="${it.id}"><td class="mono">${esc(it.partNo||'—')}</td><td>${esc(it.name||'')}${dm&&dm.customer?`<span class="sub2">for ${esc(dm.customer)}</span>`:''}</td><td class="r">${fmtQ(it.qty)}</td><td class="r"><input class="in num ck-in w" style="width:92px;height:34px;text-align:right" value="${esc(it.recvQty??'')}" placeholder="—" inputmode="decimal" aria-label="Arrived quantity for ${esc(it.partNo||'part')}"></td><td class="ck-st"><span class="st t-${tone}">${esc(t)}</span></td><td class="r">${rs(L[k].unit)}</td></tr>`;}).join('')}</tbody></table></div></div></div>`;}).join(''):emptyBox('No POs in this invoice','Add POs to the invoice first.')}`,
     foot:`<button class="btn danger w" id="ck_re" hidden>${svg('plus')}Re-order missing</button><span class="sp"></span><button class="btn" data-act="back">Done for now</button><button class="btn primary w" id="ck_fin" data-primary>${svg('check')}Finish check</button>`,
     onClose:()=>saveDrafts(),
     mount(r){
@@ -1674,7 +1825,7 @@ function invCheck(id){
       r.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.classList.contains('ck-in'))return;e.preventDefault();const all=$$('.ck-in',r),k=all.indexOf(e.target);if(all[k+1]){all[k+1].focus();all[k+1].select();}else $('#ck_fin',r).focus();});
       $('#ck_all',r).onclick=()=>{$$('tr[data-po]',r).forEach(tr=>{const inp=tr.querySelector('.ck-in');if(inp&&inp.value.trim()===''){const p=poNow(tr.dataset.po),it=p&&p.items.find(y=>y.id===tr.dataset.it);if(it){inp.value=it.qty;setRow(tr,String(it.qty));}}});drawSum();saveDrafts();};
       const re=$('#ck_re',r);if(re)re.onclick=()=>{saveDrafts();reorderMissing(id);};
-      $('#ck_arr',r).onclick=()=>{saveDrafts();arrivalDrawer({invId:id});};
+      $('#ck_arr',r).onclick=()=>{saveDrafts();arrivalDrawer({invIds:[id]});};
       $('#ck_fin',r).onclick=()=>{
         saveDrafts();const x=summary(get('shipments',id));
         const finish=()=>{const s=cp(get('shipments',id));(s.poIds||[]).forEach(pid=>{const p=get('pos',pid);if(p&&p.status!=='Cancelled')receivePO(cp(p));});const prev=normStage(s.status);if(stI(s)<AT('Checked'))s.status='Checked';saveShip(s,prev);
@@ -1694,10 +1845,20 @@ function reorderMissing(id){
   toast(n?`${n} missing part${n>1?'s':''} added to Demand as urgent`:'Missing parts are already in Demand');
 }
 /* ---------- arrival lists: one for the public WhatsApp group, one for entering into the POS ---------- */
+function arrivalPOs(src){
+  const ids=[];const add=id=>{if(id&&!ids.includes(id))ids.push(id);};
+  (src.invIds||(src.invId?[src.invId]:[])).forEach(i=>(((get('shipments',i)||{}).poIds)||[]).forEach(add));
+  (src.poIds||(src.poId?[src.poId]:[])).forEach(add);
+  return ids.map(id=>get('pos',id)).filter(p=>p&&p.status!=='Cancelled');
+}
+function arrivalLabel(src){
+  const inv=(src.invIds||(src.invId?[src.invId]:[])).map(i=>invLabel(get('shipments',i))).filter(Boolean);
+  const po=(src.poIds||(src.poId?[src.poId]:[])).map(i=>(get('pos',i)||{}).no).filter(Boolean);
+  const all=inv.concat(po);return all.length>3?`${all.length} lots`:all.join(', ');
+}
 function arrivalLines(src){
-  const pos=src.invId?(((get('shipments',src.invId)||{}).poIds)||[]).map(id=>get('pos',id)):[get('pos',src.poId)];
   const m={},order={};cats().forEach((c,i)=>{order[c.id]=i;});
-  pos.filter(p=>p&&p.status!=='Cancelled').forEach(p=>{const L=landed(p);(p.items||[]).forEach((it,i)=>{
+  arrivalPOs(src).forEach(p=>{const L=landed(p);(p.items||[]).forEach((it,i)=>{
     const q=(it.recvQty!==''&&it.recvQty!=null)?num(it.recvQty):num(it.qty);if(q<=0)return;
     const pr=get('products',it.productId)||{},k=it.productId||('x'+normPN(it.partNo||it.name));
     const e=m[k]||(m[k]={key:k,productId:it.productId||null,partNo:pr.partNo||it.partNo||'',name:pr.name||it.name||'',catId:pr.catId||it.catId||null,qty:0,cost:0,vendorId:p.vendorId,poNos:[]});
@@ -1706,33 +1867,64 @@ function arrivalLines(src){
     .sort((a,b)=>(order[a.catId]??999)-(order[b.catId]??999)||String(a.partNo).localeCompare(String(b.partNo)));
 }
 function saveSellPrices(rows){rows.forEach(x=>{const p=x.productId&&get('products',x.productId);if(p&&num(x.sell)>0&&num(p.sellPrice)!==num(x.sell))put('products',{...cp(p),sellPrice:num(x.sell)});});}
+function markArrivalSent(src){if(RO)return;(src.invIds||(src.invId?[src.invId]:[])).forEach(i=>{const s=get('shipments',i);if(s&&!s.arrivalSent)put('shipments',{...cp(s),arrivalSent:today()});});}
+/* share a file straight to WhatsApp where the device allows it (iPhone, Android, Windows); otherwise save it */
+const MIME={pdf:'application/pdf',csv:'text/csv;charset=utf-8',json:'application/json',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'};
+const cleanName=name=>String(name).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim();
+function canShareFile(ext){try{return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.'+ext,{type:MIME[ext]})]}));}catch(e){return false;}}
+async function shareFile(name,data){
+  const fname=cleanName(name),ext=fname.split('.').pop().toLowerCase();
+  try{const f=new File([data],fname,{type:MIME[ext]||'application/octet-stream'});
+    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:fname});return 'shared';}}
+  catch(e){if(e&&e.name==='AbortError')return 'cancel';if(e&&e.name==='NotAllowedError'){toast('The file is ready. Tap Share once more.');return 'retry';}}
+  saveFile(name,data);toast('Saved. In WhatsApp open the group, tap + / attach, choose Document and pick this file.');return 'saved';
+}
+function newArrivalPick(){
+  const since=addDays(today(),-60);
+  const invs=list('shipments').filter(s=>stI(s)>=AT('Arrived')&&(s.receivedDate||'')>=since).sort((a,b)=>(b.receivedDate||'').localeCompare(a.receivedDate||'')||num(b.no)-num(a.no));
+  const loose=list('pos').filter(p=>p.status==='Received'&&!shipOf(p.id)&&(p.receivedDate||'')>=since).sort(byDateDesc);
+  if(!invs.length&&!loose.length)return toast('Nothing has arrived in the last 60 days','bad');
+  const first=(invs[0]||{}).receivedDate;
+  openDrawer(()=>({kind:'modal',title:'New arrival list',sub:'Tick what arrived. One list is made from everything you tick.',
+    body:`${invs.map(s=>{const x=invStats(s);return `<label class="chk"><input type="checkbox" class="na_i" value="${s.id}"${s.receivedDate===first&&!s.arrivalSent?' checked':''}><span style="flex:1"><b>${esc(invLabel(s))}</b> ${st(normStage(s.status))}<span class="sub2">Arrived ${fdate(s.receivedDate)} · ${x.lines} lines · ${esc(x.vendors.map(vName).join(', '))}${s.arrivalSent?` · <span class="ok-t">list sent ${fdate(s.arrivalSent)}</span>`:''}</span></span></label>`;}).join('')}
+      ${loose.length?`<div class="dw-sec"><h4>Received POs without an invoice</h4>${loose.map(p=>`<label class="chk"><input type="checkbox" class="na_p" value="${p.id}"${!invs.length&&p.receivedDate===loose[0].receivedDate?' checked':''}><span style="flex:1"><b class="mono">${esc(p.no)}</b> · ${esc(vName(p.vendorId))}<span class="sub2">Received ${fdate(p.receivedDate)} · ${(p.items||[]).length} lines</span></span></label>`).join('')}</div>`:''}`,
+    foot:`<span class="sp"></span><button class="btn" data-act="back">Cancel</button><button class="btn primary" id="na_go" data-primary>${svg('arrow')}Make list</button>`,
+    mount(r){$('#na_go',r).onclick=()=>{const invIds=$$('.na_i:checked',r).map(e=>e.value),poIds=$$('.na_p:checked',r).map(e=>e.value);if(!invIds.length&&!poIds.length)return toast('Tick at least one','bad');back();arrivalDrawer({invIds,poIds});};}}));
+}
 function arrivalDrawer(src){
   const rows=arrivalLines(src);if(!rows.length)return toast('Nothing has arrived yet in this list','bad');
-  const label=src.invId?invLabel(get('shipments',src.invId)):((get('pos',src.poId)||{}).no||'');
-  let tabK=LAST.arrTab==='pos'?'pos':'public';
+  const label=arrivalLabel(src);
+  let tabK=LAST.arrTab==='pos'?'pos':'public',built=null;
   const o={title:LAST.arrTitle||'NEW ARRIVAL',price:LAST.arrPrice!==false,qty:!!LAST.arrQty};
   const picked=()=>rows.filter(x=>x.on);
+  const shareExt=canShareFile('xlsx')?'xlsx':canShareFile('pdf')?'pdf':null;
+  if(window.ExcelJS==null)loadExcel().catch(()=>{});
   openDrawer(()=>({kind:'wide',title:'Arrival lists',sub:`${esc(label)} · ${rows.length} part${rows.length>1?'s':''} arrived`,
-    body:`<div class="seg2" id="ar_tab"><button data-k="public" aria-pressed="${tabK==='public'}">For customers · public group</button><button data-k="pos" aria-pressed="${tabK==='pos'}">For my POS · private</button></div><div id="ar_area" style="margin-top:14px"></div>`,
+    body:`<div class="seg2" id="ar_tab"><button data-k="public" aria-pressed="${tabK==='public'}">For customers · WhatsApp group</button><button data-k="pos" aria-pressed="${tabK==='pos'}">For my POS · private</button></div><div id="ar_area" style="margin-top:14px"></div>`,
     foot:`<span id="ar_cnt" class="muted" style="font-size:13px"></span><span class="sp"></span><span id="ar_btns" style="display:flex;gap:8px;flex-wrap:wrap"></span>`,
     mount(r){
       const draw=()=>{
         const pub=tabK==='public';
         $$('#ar_tab button',r).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===tabK)));
-        $('#ar_area',r).innerHTML=`${pub?`<p class="hint" style="margin:0 0 12px">For your WhatsApp group: part numbers and names only. Costs, vendors and POs are never shown.</p><div class="form c3" style="margin-bottom:14px">${F.text('ar_title','Heading',o.title)}<label class="chk" style="border:0;align-self:end"><input type="checkbox" id="ar_price"${o.price?' checked':''}><span>Show selling prices</span></label><label class="chk" style="border:0;align-self:end"><input type="checkbox" id="ar_qty"${o.qty?' checked':''}><span>Show quantity</span></label></div>`:'<p class="hint" style="margin:0 0 12px">Private: received quantity, landed cost and your selling price for each part, to enter into the POS. Selling prices you type here are remembered for next time.</p>'}
+        $('#ar_area',r).innerHTML=`${pub?`<p class="hint" style="margin:0 0 12px">For your customers' WhatsApp group: part numbers and names only. Costs, vendors and POs are never shown.</p><div class="form c3" style="margin-bottom:14px">${F.text('ar_title','Heading',o.title)}<label class="chk" style="border:0;align-self:end"><input type="checkbox" id="ar_price"${o.price?' checked':''}><span>Show selling prices</span></label><label class="chk" style="border:0;align-self:end"><input type="checkbox" id="ar_qty"${o.qty?' checked':''}><span>Show quantity</span></label></div>`:'<p class="hint" style="margin:0 0 12px">Private: received quantity, landed cost and your selling price for each part, to enter into the POS. Selling prices you type here are remembered for next time.</p>'}
         <div class="scroll"><table class="tbl"><thead><tr><th style="width:30px"><input type="checkbox" id="ar_all"${rows.every(x=>x.on)?' checked':''} aria-label="All parts"></th><th>Part no</th><th>Description</th><th>Category</th><th class="r">Qty</th>${pub?'':'<th class="r">Landed / pc</th>'}<th class="r">Selling price (Rs)</th></tr></thead><tbody>${rows.map((x,i)=>`<tr><td><input type="checkbox" data-ai="${i}"${x.on?' checked':''} aria-label="Include ${esc(x.partNo)}"></td><td class="mono">${esc(x.partNo)}</td><td>${esc(x.name||'')}</td><td class="muted">${esc(catName(x.catId))}</td><td class="r">${fmtQ(x.qty)}</td>${pub?'':`<td class="r">${rs(x.landedUnit)}</td>`}<td class="r"><input class="in num" data-sp="${i}" style="width:110px;height:32px;text-align:right" value="${x.sell?Math.round(x.sell):''}" inputmode="decimal" aria-label="Selling price for ${esc(x.partNo)}"></td></tr>`).join('')}</tbody></table></div>`;
-        $('#ar_btns',r).innerHTML=pub?`<button class="btn" id="ar_txt">${svg('copy')}Copy for WhatsApp</button><button class="btn" id="ar_xls">${svg('xls')}Excel</button><button class="btn primary" id="ar_pdf" data-primary>${svg('pdf')}PDF for the group</button>`:`<button class="btn" id="ar_csv">${svg('dl')}CSV</button><button class="btn" id="ar_ppdf">${svg('pdf')}PDF</button><button class="btn primary" id="ar_pxls" data-primary>${svg('xls')}Excel for POS</button>`;
+        $('#ar_btns',r).innerHTML=pub?`<button class="btn" id="ar_txt">${svg('copy')}Copy text</button><button class="btn" id="ar_pdf">${svg('pdf')}PDF</button><button class="btn${shareExt?'':' primary'}" id="ar_xls"${shareExt?'':' data-primary'}>${svg('xls')}Excel</button>${shareExt?`<button class="btn primary" id="ar_share" data-primary>${svg('wa')}Share ${shareExt==='xlsx'?'Excel':'PDF'} to WhatsApp</button>`:''}`:`<button class="btn" id="ar_csv">${svg('dl')}CSV</button><button class="btn" id="ar_ppdf">${svg('pdf')}PDF</button><button class="btn primary" id="ar_pxls" data-primary>${svg('xls')}Excel for POS</button>`;
         count();bind();
       };
       const count=()=>{const n=picked().length;$('#ar_cnt',r).textContent=`${n} of ${rows.length} parts · ${fmtQ(sum(picked(),x=>x.qty))} pcs`;};
       const readOpts=()=>{if($('#ar_title',r)){o.title=val('ar_title')||'NEW ARRIVAL';o.price=$('#ar_price',r).checked;o.qty=$('#ar_qty',r).checked;remember('arrTitle',o.title);remember('arrPrice',o.price);remember('arrQty',o.qty);}};
       const ready=()=>{readOpts();const p=picked();if(!p.length){toast('Tick at least one part','bad');return null;}saveSellPrices(p);return p;};
       const fname=k=>`${k} ${label} ${today()}`.replace(/\s+/g,' ').trim();
+      const keyOf=(p,ext)=>JSON.stringify([ext,o,p.map(x=>[x.key,Math.round(num(x.sell))])]);
+      const pub_=()=>markArrivalSent(src);
       const bind=()=>{
         const b=(id_,fn)=>{const e=$('#'+id_,r);if(e)e.onclick=fn;};
-        b('ar_txt',()=>{const p=ready();if(p)copyText(arrivalText(p,o),'Copied. Paste it in your WhatsApp group.');});
-        b('ar_pdf',()=>{const p=ready();if(p)arrivalPDF(p,o,'public',fname('New arrival'));});
-        b('ar_xls',()=>{const p=ready();if(p)arrivalExcel(p,o,'public',fname('New arrival'),label);});
+        b('ar_txt',async()=>{const p=ready();if(p&&await copyText(arrivalText(p,o),'Copied. Paste it in your WhatsApp group.'))pub_();});
+        b('ar_pdf',()=>{const p=ready();if(p){arrivalPDF(p,o,'public',fname('New arrival'));pub_();}});
+        b('ar_xls',async()=>{const p=ready();if(p&&await arrivalExcel(p,o,'public',fname('New arrival'),label))pub_();});
+        b('ar_share',async()=>{const p=ready();if(!p)return;const k=keyOf(p,shareExt);
+          if(!built||built.key!==k){const f=shareExt==='xlsx'?await arrivalExcel(p,o,'public',fname('New arrival'),label,'data'):arrivalPDF(p,o,'public',fname('New arrival'),label,'data');if(!f)return;built={key:k,...f};}
+          const res=await shareFile(built.name,built.data);if(res==='shared'||res==='saved')pub_();});
         b('ar_pxls',()=>{const p=ready();if(p)arrivalExcel(p,o,'pos',fname('POS list'),label);});
         b('ar_ppdf',()=>{const p=ready();if(p)arrivalPDF(p,o,'pos',fname('POS list'),label);});
         b('ar_csv',()=>{const p=ready();if(!p)return;const rowsC=[['Part No','Description','Category','Qty','Cost (landed) Rs','Selling price Rs','Vendor','PO']].concat(p.map(x=>[x.partNo,x.name,catName(x.catId),x.qty,Math.round(x.landedUnit),Math.round(num(x.sell)),vName(x.vendorId),x.poNos.join(' ')]));saveFile(fname('POS list')+'.csv','﻿'+csv(rowsC));});
@@ -1744,6 +1936,7 @@ function arrivalDrawer(src){
       draw();
     }}));
 }
+
 function arrivalText(rows,o){
   const s=S.settings,L=[`*${o.title||'NEW ARRIVAL'}* · ${longDate(today())}`,`*${s.shop}* · ${s.city}`,''];let cat=null;
   rows.forEach(x=>{const c=catName(x.catId);if(c!==cat){if(cat!==null)L.push('');L.push(`*${c}*`);cat=c;}
@@ -1751,7 +1944,7 @@ function arrivalText(rows,o){
   L.push('');if(!o.price)L.push('Send the part number on WhatsApp for the rate.');if(s.phone)L.push(`WhatsApp: ${s.phone}`);
   return L.join('\n');
 }
-function arrivalPDF(rows,o,kind,name,label){
+function arrivalPDF(rows,o,kind,name,label,how){
   const J=window.jspdf;if(!J||!J.jsPDF||typeof new J.jsPDF().autoTable!=='function'){toast('The PDF tool did not load. Use Excel or Copy instead.','bad');return;}
   const doc=new J.jsPDF({unit:'mm',format:'a4'}),W=210,s=S.settings,pub=kind==='public';
   doc.setFillColor(11,44,38);doc.rect(0,0,W,34,'F');doc.setFillColor(176,138,62);doc.rect(0,34,W,1.4,'F');
@@ -1770,10 +1963,10 @@ function arrivalPDF(rows,o,kind,name,label){
   if(pub){if(!o.price)doc.text('Send the part number on WhatsApp for the rate.',14,y),y+=6;if(s.phone)doc.text(`Order on WhatsApp: ${s.phone}`,14,y);}
   else doc.text(`${rows.length} parts · ${fmtQ(sum(rows,x=>x.qty))} pcs · landed value ${rs(sum(rows,x=>x.landedUnit*x.qty))}`,14,y);
   const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setDrawColor(228,231,236);doc.line(14,284,W-14,284);doc.setFontSize(8);doc.setTextColor(152,162,179);doc.text(`${s.shop} · ${pub?(o.title||'New arrival'):'POS list'}`,14,289);doc.text(`Page ${i} of ${pages}`,W-14,289,{align:'right'});}
-  saveFile(name+'.pdf',doc.output('arraybuffer'));
+  const data=doc.output('arraybuffer');if(how==='data')return {name:name+'.pdf',data};saveFile(name+'.pdf',data);return true;
 }
-async function arrivalExcel(rows,o,kind,name,label){
-  toast('Making the Excel file…');
+async function arrivalExcel(rows,o,kind,name,label,how){
+  if(how!=='data')toast('Making the Excel file…');
   try{
     const X=await loadExcel(),s=S.settings,pub=kind==='public',wb=new X.Workbook();wb.creator=s.shop;wb.created=new Date();
     const ws=wb.addWorksheet(pub?'New arrival':'POS list',{pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0}});
@@ -1796,7 +1989,7 @@ async function arrivalExcel(rows,o,kind,name,label){
     if(pub){if(!o.price){ws.getCell(`A${r}`).value='Send the part number on WhatsApp for the rate.';r++;}if(s.phone){ws.getCell(`A${r}`).value=`Order on WhatsApp: ${s.phone}`;ws.getCell(`A${r}`).font={bold:true};}}
     else{ws.getCell(`A${r}`).value=`${rows.length} parts · ${fmtQ(sum(rows,x=>x.qty))} pcs. Yellow column: your selling price; change it here if you like before entering in the POS.`;ws.getCell(`A${r}`).font={size:10,color:{argb:'FF7E560C'}};}
     ws.views=[{state:'frozen',ySplit:headRow}];
-    saveFile(name+'.xlsx',await wb.xlsx.writeBuffer());
+    const data=await wb.xlsx.writeBuffer();if(how==='data')return {name:name+'.xlsx',data};saveFile(name+'.xlsx',data);return true;
   }catch(e){console.warn(e);toast('Could not make the Excel file. Check the internet once (the Excel tool loads the first time), then try again.','bad');}
 }
 
@@ -1825,7 +2018,8 @@ function vendorDrawer(id,preset,cb){
     return {title:ex?esc(v.name):'New vendor',sub:ex?esc([v.platform,v.city].filter(Boolean).join(' · ')):'',
     body:`${ex?`<div class="info-row" style="margin-bottom:18px"><span><b>${pos.length}</b> POs</span><span><b>${esc(balText(L))}</b></span>${lt!=null?`<span><b>${lt}</b> days order → received</span>`:''}</div>`:''}
     <div class="form">${F.text('v_name','Vendor / shop name',v.name,ex?'':'autofocus')}${F.sel('v_plat','Platform',opts(PLATFORMS,v.platform))}${F.text('v_contact','Contact person',v.contact)}${F.text('v_city','City',v.city,'placeholder="Shenzhen, Guangzhou…"')}${F.text('v_wechat','WeChat ID',v.wechat)}${F.text('v_phone','WhatsApp / phone',v.phone,'inputmode="tel"')}${F.text('v_link','Shop link',v.link,'inputmode="url" placeholder="https://"')}${F.sel('v_cur','Usually paid in',opts(CURS,v.currency))}
-    <div class="f wide"><span>Your rating</span>${rchips('v_rate',[['1','★'],['2','★★'],['3','★★★'],['4','★★★★'],['5','★★★★★']],String(v.rating||''))}</div>${F.area('v_note','Note (quality, MOQ, payment terms)',v.note)}</div>
+    <div class="f wide"><span>Your rating</span>${rchips('v_rate',[['1','★'],['2','★★'],['3','★★★'],['4','★★★★'],['5','★★★★★']],String(v.rating||''))}</div>${F.area('v_addr','Warehouse / delivery address (other vendors deliver here)',v.address)}${F.area('v_note','Note (quality, MOQ, payment terms)',v.note)}</div>
+    ${ex&&packList(v.id).length?`<div class="dw-sec"><h4>Goods from other vendors to pack<span class="sp"></span><button class="btn xs w" data-act="packShare" data-vid="${v.id}" style="text-transform:none;letter-spacing:0">${svg('send')}Send packing list</button></h4><table class="tbl">${packList(v.id).map(p=>`<tr class="click" data-open="po:${p.id}"><td><span class="mono">${esc(p.no)}</span> · ${esc(vName(p.vendorId))}<span class="sub2">${(p.items||[]).length} lines · ${fmtQ(sum(p.items||[],i=>num(i.qty)))} pcs</span></td><td class="r">${p.handedDate?`<span class="ok-t">With him since ${fdate(p.handedDate)}</span>`:'<span class="warn-t">Not there yet</span>'}</td></tr>`).join('')}</table></div>`:''}
     ${ex&&(v.link||v.phone)?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${v.link&&/^https?:\/\//i.test(v.link)?`<a class="btn sm" href="${esc(v.link)}" target="_blank" rel="noopener">Open shop</a>`:''}${v.phone?`<a class="btn sm" href="${waLink(v.phone,'Hello')}" target="_blank" rel="noopener">${svg('wa')}WhatsApp ${esc(v.phone)}</a>`:''}</div>`:''}
     ${pos.length?`<div class="dw-sec"><h4>Purchase orders</h4><table class="tbl">${pos.slice(0,12).map(p=>`<tr class="click" data-open="po:${p.id}"><td><span class="mono">${esc(p.no)}</span> · ${fdate(p.date)}<span class="sub2">${p.status} · ${payState(p)||'—'}</span></td><td class="r">${money(poTotal(p),p.currency)}</td></tr>`).join('')}</table></div>`:''}
     ${pays.length?`<div class="dw-sec"><h4>Payments</h4><table class="tbl">${pays.slice(0,12).map(x=>`<tr class="click" data-open="pay:${x.id}"><td>${fdate(x.date)} · ${esc(x.method||'')}<span class="sub2">${esc((get('pos',x.poId)||{}).no||'Advance')}</span></td><td class="r">${money(x.amount,x.currency)}<span class="sub2">${rs(x.pkr)}</span></td></tr>`).join('')}</table></div>`:''}`,
@@ -1837,7 +2031,7 @@ function vendorDrawer(id,preset,cb){
       const del=$('#v_del',r);if(del)del.onclick=()=>{if(list('pos').some(p=>p.vendorId===v.id)||list('payments').some(x=>x.vendorId===v.id))return toast('This vendor has POs or payments, so it cannot be deleted.','bad');confirmBox(`Delete vendor <b>${esc(v.name)}</b>?`,'Delete',()=>{remove('vendors',v.id);back();toast('Vendor deleted');},true);};
       $('#v_save',r).onclick=()=>{const name=val('v_name');if(!name)return fieldErr('v_name','Enter the vendor name');
         if(list('vendors').some(x=>x.id!==v.id&&x.name.trim().toLowerCase()===name.toLowerCase()))return fieldErr('v_name','A vendor with this name already exists');
-        Object.assign(v,{name,platform:val('v_plat'),contact:val('v_contact'),city:val('v_city'),wechat:val('v_wechat'),phone:val('v_phone'),link:val('v_link'),currency:val('v_cur'),rating:+radioVal('v_rate')||0,note:val('v_note')});
+        Object.assign(v,{name,platform:val('v_plat'),contact:val('v_contact'),city:val('v_city'),wechat:val('v_wechat'),phone:val('v_phone'),link:val('v_link'),address:val('v_addr'),currency:val('v_cur'),rating:+radioVal('v_rate')||0,note:val('v_note')});
         put('vendors',v);back();toast('Vendor saved');if(cb)cb(v.id);};
     }};});
 }
@@ -1874,30 +2068,54 @@ function manageCats(){
 /* ---------- palette + new menu ---------- */
 function newItems(){return [['Demand','demand',()=>newDemand(),'N'],['Paste demand list','paste',()=>pasteDrawer('demand')],['Purchase order','po',()=>poEditor()],['Payment','pay',()=>payDrawer()],['Invoice','track',()=>shipDrawer()],['Product','items',()=>productDrawer()],['Vendor','vendors',()=>vendorDrawer()]];}
 function newDemand(){if(UI.tab==='demand'&&$('#qa_part')){window.scrollTo({top:0,behavior:'smooth'});$('#qa_part').focus();}else demandDrawer();}
-function openPalette(){
+function openPalette(q0){
   let items=[],hi=0;
-  openDrawer(()=>({kind:'palette',title:'Search',body:`<div class="pal-in">${svg('search')}<input id="pal_q" placeholder="Search part no, PO, demand, vendor, tracking no…" autocomplete="off" spellcheck="false" autofocus><kbd>Esc</kbd></div><div class="pal-res" id="pal_res"></div>`,
+  openDrawer(()=>({kind:'palette',title:'Search',body:`<div class="pal-in">${svg('search')}<input id="pal_q" placeholder="Search everything: part no, description, PO, invoice, vendor, customer, tracking, payment ref" autocomplete="off" spellcheck="false" autofocus value="${esc(q0||'')}"><kbd>Esc</kbd></div><div class="pal-res" id="pal_res"></div>`,
     mount(r){const q=$('#pal_q',r),res=$('#pal_res',r);r.style.display='flex';r.style.flexDirection='column';
-      const draw=()=>{let h='',g='';items.forEach((it,i)=>{if(it.g!==g){g=it.g;h+=`<div class="pal-g">${esc(g)}</div>`;}h+=`<div class="pal-i${i===hi?' hi':''}" data-i="${i}">${svg(it.icon)}<span class="t">${it.t}</span><span class="s">${it.s||''}</span></div>`;});res.innerHTML=h||'<div class="empty" style="padding:28px"><b>No matches</b>Try a part number, PO number or vendor name.</div>';const e=res.querySelector('.hi');if(e)e.scrollIntoView({block:'nearest'});};
+      const draw=()=>{let h='',g='';items.forEach((it,i)=>{if(it.g!==g){g=it.g;h+=`<div class="pal-g">${esc(g)}</div>`;}h+=`<div class="pal-i${i===hi?' hi':''}${it.more?' more':''}" data-i="${i}">${svg(it.icon)}<span class="t">${it.t}</span><span class="s">${it.s||''}</span></div>`;});res.innerHTML=h||'<div class="empty" style="padding:28px"><b>No matches</b>Try a part number, a word from the description, a PO or invoice number, a vendor or a customer.</div>';const e=res.querySelector('.hi');if(e)e.scrollIntoView({block:'nearest'});};
       const run=()=>{items=paletteItems(q.value.trim());hi=0;draw();};
       const pick=it=>{closeAll();it.run();};
       q.addEventListener('input',run);
       q.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();hi=Math.min(items.length-1,hi+1);draw();}else if(e.key==='ArrowUp'){e.preventDefault();hi=Math.max(0,hi-1);draw();}else if(e.key==='Enter'){e.preventDefault();if(items[hi])pick(items[hi]);}});
       res.addEventListener('click',e=>{const el=e.target.closest('[data-i]');if(el)pick(items[+el.dataset.i]);});
-      run();}}));
+      run();if(q0){q.focus();try{q.setSelectionRange(q0.length,q0.length);}catch(x){}}}}));
 }
 function paletteItems(q){
-  const out=[],l=q.toLowerCase(),n=normPN(q);
+  const out=[],l=q.toLowerCase(),n=normPN(q),W=l.split(/\s+/).filter(Boolean);
   const acts=RO?[]:newItems();
   if(!q){acts.forEach(([t,ic,run])=>out.push({g:'Create',t:'New '+esc(t.toLowerCase()),icon:ic,run}));TABS.forEach(([k,t,ic])=>out.push({g:'Go to',t:esc(t),icon:ic,run:()=>go(k)}));return out;}
-  searchProducts(q).slice(0,6).forEach(p=>{const lp=lastPrice(p.id);out.push({g:'Products',t:`<span class="mono">${esc(p.partNo)}</span> <span class="muted">${esc(p.name||'')}</span>`,s:lp?money(lp.price,lp.currency):'',icon:'items',run:()=>productDrawer(p.id)});});
-  list('pos').filter(p=>normPN(p.no).includes(n)&&n||vName(p.vendorId).toLowerCase().includes(l)).sort(byDateDesc).slice(0,5).forEach(p=>out.push({g:'Purchase orders',t:`<span class="mono">${esc(p.no)}</span> · ${esc(vName(p.vendorId))}`,s:`${p.status} · ${money(poTotal(p),p.currency)}`,icon:'po',run:()=>poEditor(p.id)}));
-  list('demands').filter(d=>(n&&(normPN(d.no).includes(n)||normPN(d.partNo).includes(n)))||(d.customer||'').toLowerCase().includes(l)).sort(demandSort).slice(0,5).forEach(d=>out.push({g:'Demands',t:`<span class="mono">${esc(d.partNo)}</span> × ${fmtQ(d.qty)} <span class="muted">${esc(d.customer||'')}</span>`,s:`${esc(d.no)} · ${d.status}`,icon:'demand',run:()=>demandDrawer(d.id)}));
-  list('vendors').filter(v=>[v.name,v.wechat,v.city,v.contact].join(' ').toLowerCase().includes(l)).slice(0,4).forEach(v=>out.push({g:'Vendors',t:esc(v.name),s:esc(balText(vendorLedger(v.id))),icon:'vendors',run:()=>vendorDrawer(v.id)}));
-  list('shipments').filter(s=>(n&&(normPN(invLabel(s)).includes(n)||normPN(s.no)===n||normPN(s.tracking).includes(n)))||[s.forwarder,s.name].join(' ').toLowerCase().includes(l)).slice(0,4).forEach(s=>out.push({g:'Invoices',t:esc(invLabel(s))+` <span class="muted">${esc(s.forwarder||'')}</span>`,s:`${esc(s.tracking||'')} · ${normStage(s.status)}`,icon:'track',run:()=>shipDrawer(s.id)}));
+  const hit=(...parts)=>{const h=parts.filter(x=>x!=null&&x!=='').join(' ').toLowerCase();return W.every(w=>h.includes(w))||(n.length>=3&&parts.some(x=>normPN(x).includes(n)));};
+  const more=(g,count,shown,run,label)=>{if(count>shown)out.push({g,t:`<b>${label||`See all ${count}`}</b>`,icon:'arrow',more:true,run});};
+  // products
+  const ps=searchProducts(q),pset=new Set(ps.map(p=>p.id)),pAll=ps.concat(list('products').filter(p=>!pset.has(p.id)&&hit(p.partNo,p.name,p.note,catName(p.catId))));
+  pAll.slice(0,5).forEach(p=>{const lp=lastPrice(p.id);out.push({g:'Products',t:`<span class="mono">${esc(p.partNo)}</span> <span class="muted">${esc(p.name||'')}</span>`,s:[esc(catName(p.catId)),lp?money(lp.price,lp.currency):''].filter(Boolean).join(' · '),icon:'items',run:()=>productDrawer(p.id)});});
+  more('Products',pAll.length,5,()=>{UI.iq=q;UI.icat='';go('products');});
+  // where each matching part is now (demand and PO lines)
+  const its=itemRows().filter(x=>hit(x.partNo,x.name,x.ref,x.customer,x.inv)).sort((a,b)=>(a.status==='Received')-(b.status==='Received')||IT_ST.indexOf(a.status)-IT_ST.indexOf(b.status)||(b.date||'').localeCompare(a.date||''));
+  its.slice(0,6).forEach(x=>out.push({g:'Ordered items · where they are',t:`<span class="mono">${esc(x.partNo||x.name)}</span> × ${fmtQ(x.recv!=null?x.recv:x.qty)} <span class="muted">${esc(x.ref)}${x.vendorId?' · '+esc(vName(x.vendorId)):''}</span>`,s:`${esc(x.status)} · ${esc(x.sub)}`,icon:x.status==='To order'?'cart':'po',run:()=>openRef(x.open)}));
+  more('Ordered items · where they are',its.length,6,()=>{UI.itq=q;UI.itst='All';UI.itcat='';UI.itven='';go('items');},`See all ${its.length} in All items`);
+  // purchase orders
+  const pos=list('pos').filter(p=>hit(p.no,vName(p.vendorId),p.note)).sort(byDateDesc);
+  pos.slice(0,5).forEach(p=>out.push({g:'Purchase orders',t:`<span class="mono">${esc(p.no)}</span> · ${esc(vName(p.vendorId))}`,s:`${p.status} · ${money(poTotal(p),p.currency)}`,icon:'po',run:()=>poEditor(p.id)}));
+  more('Purchase orders',pos.length,5,()=>{UI.pq=q;UI.pst='All';go('po');});
+  // invoices (also found by a PO number inside them)
+  const inv=list('shipments').filter(s=>hit(invLabel(s),s.name,s.tracking,s.forwarder,s.mode,...(s.poIds||[]).map(id=>(get('pos',id)||{}).no))||(n&&normPN(s.no)===n)).sort((a,b)=>num(b.no)-num(a.no));
+  inv.slice(0,4).forEach(s=>out.push({g:'Invoices',t:esc(invLabel(s))+` <span class="muted">${esc(s.forwarder||'')}</span>`,s:`${s.tracking?esc(s.tracking)+' · ':''}${normStage(s.status)}`,icon:'track',run:()=>shipDrawer(s.id)}));
+  more('Invoices',inv.length,4,()=>{UI.tq=q;UI.tst='All';UI.tview='list';go('tracking');});
+  // customers
+  const cus={};list('demands').forEach(d=>{if(d.customer&&hit(d.customer)){const k=d.customer.trim();(cus[k]=cus[k]||[]).push(d);}});
+  Object.keys(cus).slice(0,4).forEach(c=>{const ds=cus[c],open=ds.filter(isToOrder).length;out.push({g:'Customers',t:esc(c),s:`${ds.length} demand${ds.length>1?'s':''}${open?` · ${open} to order`:''}`,icon:'demand',run:()=>{UI.dq=c;UI.dst='All';go('demand');}});});
+  // demands by number
+  list('demands').filter(d=>n&&normPN(d.no).includes(n)).sort(demandSort).slice(0,3).forEach(d=>out.push({g:'Demands',t:`<span class="mono">${esc(d.no)}</span> · ${esc(d.partNo||d.name)} × ${fmtQ(d.qty)}`,s:`${d.status}${d.customer?' · '+esc(d.customer):''}`,icon:'demand',run:()=>demandDrawer(d.id)}));
+  // vendors
+  list('vendors').filter(v=>hit(v.name,v.wechat,v.city,v.contact,v.phone,v.platform)).slice(0,4).forEach(v=>out.push({g:'Vendors',t:esc(v.name),s:esc(balText(vendorLedger(v.id))),icon:'vendors',run:()=>vendorDrawer(v.id)}));
+  // payments
+  if(l.length>=2){const who=x=>x.kind==='vendor'?vName(x.vendorId):(x.payee||'');
+    list('payments').filter(x=>hit(x.ref,who(x),x.note,x.method,String(x.amount),String(Math.round(num(x.pkr))))).sort(byDateDesc).slice(0,4).forEach(x=>out.push({g:'Payments',t:`${money(x.amount,x.currency)} · ${esc(who(x)||KIND_LABEL[x.kind]||'')}`,s:`${fdate(x.date)}${x.ref?' · '+esc(x.ref):''}`,icon:'pay',run:()=>payDrawer(x.id)}));}
   acts.filter(([t])=>t.toLowerCase().includes(l)).forEach(([t,ic,run])=>out.push({g:'Create',t:'New '+esc(t.toLowerCase()),icon:ic,run}));
   return out;
 }
+
 function toggleMenu(force){const m=$('#newMenu'),b=$('#newBtn');const open=force!=null?force:m.hidden;m.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open)m.innerHTML=newItems().map(([t,ic],i)=>`<button data-act="newPick" data-i="${i}">${svg(ic)}${esc(t)}${i===0?'<kbd>N</kbd>':''}</button>`).join('');}
 
 /* ================= files ================= */
@@ -1911,7 +2129,7 @@ function poPDF(p){
   doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('PURCHASE ORDER',W-14,14,{align:'right'});doc.setFontSize(11);doc.text(p.no,W-14,20.5,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(197,208,202);doc.text(longDate(p.date),W-14,25.5,{align:'right'});
   const box=(x,title,lines)=>{doc.setDrawColor(228,231,236);doc.setFillColor(248,249,251);doc.roundedRect(x,40,88,30,2,2,'FD');doc.setTextColor(102,112,133);doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.text(title,x+5,46);doc.setTextColor(16,24,40);doc.setFontSize(10.5);doc.text(lines[0]||'',x+5,52.5);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(52,64,84);lines.slice(1).forEach((l,i)=>doc.text(l,x+5,58+i*4.6));};
   box(14,'SUPPLIER',[v.name||'',[v.contact,v.city].filter(Boolean).join(', '),v.wechat?'WeChat: '+v.wechat:'',v.phone?'Tel: '+v.phone:''].filter((l,i)=>i===0||l));
-  box(108,'SHIPPING',[s.shipMark?'Mark: '+s.shipMark:'Shipping mark not set',p.shipBy?'Dispatch by: '+longDate(p.shipBy):'','Currency: '+p.currency,(p.items||[]).length+' lines · '+fmtQ(sum(p.items||[],i=>num(i.qty)))+' pcs'].filter((l,i)=>i===0||l));
+  box(108,'SHIPPING',[s.shipMark?'Mark: '+s.shipMark:'Shipping mark not set',p.shipBy?'Dispatch by: '+longDate(p.shipBy):'',packBy(p)?'Deliver to: '+vName(p.packWith):'Currency: '+p.currency,(p.items||[]).length+' lines · '+fmtQ(sum(p.items||[],i=>num(i.qty)))+' pcs'].filter((l,i)=>i===0||l));
   doc.autoTable({startY:77,head:[['#','Part no','Description','Qty','Unit price','Amount']],body:(p.items||[]).map((it,i)=>[i+1,it.partNo||'',it.name||'',fmtQ(it.qty),moneyCode(it.price,p.currency),moneyCode(num(it.qty)*num(it.price),p.currency)]),
     theme:'plain',styles:{fontSize:9,cellPadding:{top:2.6,bottom:2.6,left:2.4,right:2.4},textColor:[16,24,40],lineColor:[238,240,243],lineWidth:{bottom:.2}},headStyles:{fillColor:[248,249,251],textColor:[102,112,133],fontStyle:'bold',fontSize:8,lineWidth:{bottom:.3},lineColor:[228,231,236]},
     columnStyles:{0:{cellWidth:9,halign:'center',textColor:[152,162,179]},1:{cellWidth:42,font:'courier',fontStyle:'bold'},3:{cellWidth:16,halign:'right'},4:{cellWidth:28,halign:'right'},5:{cellWidth:32,halign:'right',fontStyle:'bold'}},margin:{left:14,right:14}});
@@ -1919,7 +2137,7 @@ function poPDF(p){
   const tl=[['Goods',moneyCode(poGoods(p),p.currency)]];if(num(p.extra))tl.push(['China courier / charges',moneyCode(p.extra,p.currency)]);if(num(p.discount))tl.push(['Discount','-'+moneyCode(p.discount,p.currency)]);
   doc.setFontSize(9.5);tl.forEach(([k,vv])=>{doc.setTextColor(102,112,133);doc.text(k,132,y);doc.setTextColor(16,24,40);doc.text(vv,W-14,y,{align:'right'});y+=5.6;});
   doc.setFillColor(230,240,236);doc.roundedRect(128,y-3,68,11,2,2,'F');doc.setTextColor(11,58,50);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('TOTAL',132,y+4.2);doc.text(moneyCode(poTotal(p),p.currency),W-17,y+4.2,{align:'right'});
-  const notes=[s.poNote,p.note].filter(Boolean).join('\n');if(notes){const ny=doc.lastAutoTable.finalY+8;doc.setTextColor(102,112,133);doc.setFontSize(8);doc.text('NOTES',14,ny);doc.setFont('helvetica','normal');doc.setTextColor(52,64,84);doc.setFontSize(9);doc.text(doc.splitTextToSize(notes,105),14,ny+5);}
+  const notes=[packBy(p)?deliverNote(p):'',s.poNote,p.note].filter(Boolean).join('\n');if(notes){const ny=doc.lastAutoTable.finalY+8;doc.setTextColor(102,112,133);doc.setFontSize(8);doc.text('NOTES',14,ny);doc.setFont('helvetica','normal');doc.setTextColor(52,64,84);doc.setFontSize(9);doc.text(doc.splitTextToSize(notes,105),14,ny+5);}
   const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setDrawColor(228,231,236);doc.line(14,284,W-14,284);doc.setFontSize(8);doc.setTextColor(152,162,179);doc.text(`${s.shop} · ${p.no}`,14,289);doc.text(`Page ${i} of ${pages}`,W-14,289,{align:'right'});}
   return doc;
 }
@@ -1989,7 +2207,7 @@ async function runExcel(name,o){
 function poExcel(p){
   if(!p)return;const v=get('vendors',p.vendorId)||{},s=S.settings;
   return runExcel(`${p.no} ${v.name||''}.xlsx`,{sheet:p.no,no:p.no,title:'PURCHASE ORDER  采购订单',currency:p.currency,
-    info:[['PO No 订单号',p.no],['Date 日期',longDate(p.date)],['Supplier 供应商',[v.name,v.contact].filter(Boolean).join(' · ')],['WeChat / Tel',[v.wechat,v.phone].filter(Boolean).join(' · ')],['Shipping mark 唛头',s.shipMark],['Dispatch by 发货日期',p.shipBy?longDate(p.shipBy):'']],
+    info:[['PO No 订单号',p.no],['Date 日期',longDate(p.date)],['Supplier 供应商',[v.name,v.contact].filter(Boolean).join(' · ')],['WeChat / Tel',[v.wechat,v.phone].filter(Boolean).join(' · ')],['Shipping mark 唛头',s.shipMark],['Dispatch by 发货日期',p.shipBy?longDate(p.shipBy):''],...(packBy(p)?[['Deliver to 送货到',deliverNote(p).replace(/^Deliver to: /,'')]]:[])],
     items:(p.items||[]).map(it=>({partNo:it.partNo,name:it.name,qty:it.qty,price:it.price})),extra:p.extra,discount:p.discount,notes:[s.poNote,p.note]});
 }
 function rfqExcel(ds){
@@ -2037,7 +2255,7 @@ function createPOFor(vid){
 }
 function openRef(ref){
   const [k,id]=ref.split(':');
-  ({demand:demandDrawer,po:poEditor,pay:payDrawer,ship:shipDrawer,check:invCheck,product:productDrawer,vendor:vendorDrawer}[k]||(()=>{}))(id);
+  ({demand:demandDrawer,po:poEditor,pay:payDrawer,ship:shipDrawer,check:invCheck,arrival:x=>arrivalDrawer({invIds:[x]}),product:productDrawer,vendor:vendorDrawer}[k]||(()=>{}))(id);
 }
 const ACT={
   tab:el=>{closeAll();go(el.dataset.tab);},
@@ -2059,7 +2277,12 @@ const ACT={
   shipNext:el=>shipNext(el.dataset.id),
   invCheck:el=>invCheck(el.dataset.id),
   poCheck:el=>{const s=shipOf(el.dataset.id);if(s)invCheck(s.id);},
-  arrivalFor:el=>arrivalDrawer(el.dataset.inv?{invId:el.dataset.inv}:{poId:el.dataset.po}),
+  arrivalFor:el=>arrivalDrawer(el.dataset.inv?{invIds:[el.dataset.inv]}:{poIds:[el.dataset.po]}),
+  poHanded:el=>markHanded(el.dataset.id,true),
+  packShare:el=>packShare(el.dataset.vid),
+  itemsXls:()=>itemsExcel(),
+  itemsMore:()=>{ITLIM=1e9;render();},
+  newArrival:()=>newArrivalPick(),
   prodDemand:el=>quickDemandModal(el.dataset.id),
   copyTxt:el=>copyText(el.dataset.t,'Tracking number copied'),
   bulkPO:()=>bulkCreatePO(),
@@ -2075,7 +2298,7 @@ const ACT={
   csv:el=>exportCSV(el.dataset.k),
   clearSamples:()=>{const n=sum(COLS,c=>list(c).filter(r=>r.sample).length);confirmBox(`Remove the <b>${n}</b> example records? Your own records and categories stay.`,'Remove examples',()=>{COLS.forEach(c=>list(c).filter(r=>r.sample).forEach(r=>remove(c,r.id)));toast('Examples removed');},true);}
 };
-const WRITE_ACTS=/^(new|createPO|invCheck|po(Send|Pay|Ship|Receive|Check)|payVendor|ship(Sel|Next)|prodDemand|bulk(PO|Status|Del)|saveSettings|clearSamples|pasteDemands)/;
+const WRITE_ACTS=/^(new|createPO|invCheck|po(Send|Pay|Ship|Receive|Check|Handed)|payVendor|ship(Sel|Next)|prodDemand|bulk(PO|Status|Del)|saveSettings|clearSamples|pasteDemands)/;
 document.addEventListener('click',e=>{
   if(!e.target.closest('.newwrap')&&!$('#newMenu').hidden)toggleMenu(false);
   const a=e.target.closest('[data-act]');
@@ -2158,7 +2381,7 @@ async function boot(){
 }
 if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});});}
 
-window.__dpo={S,invStats,invLabel,arrivalLines,arrivalText,nextInvNo,excelBook,poExcel,rfqExcel,DOCS,PEND,cloudInfo:()=>({mode,inflight,INDEX,SUBS:Object.keys(SUBS)}),poPDF,backupJSON,poTotal,poPaid,payState,landed,vendorLedger,productStats,sellPrice,poText,parseList,nextNo,savePO,go,rsShort,matchProduct};
+window.__dpo={S,put,itemRows,paletteItems,packText,deliverText,invStats,invLabel,arrivalLines,arrivalText,nextInvNo,excelBook,poExcel,rfqExcel,DOCS,PEND,cloudInfo:()=>({mode,inflight,INDEX,SUBS:Object.keys(SUBS)}),poPDF,backupJSON,poTotal,poPaid,payState,landed,vendorLedger,productStats,sellPrice,poText,parseList,nextNo,savePO,go,rsShort,matchProduct};
 boot();
 })();
 </script>

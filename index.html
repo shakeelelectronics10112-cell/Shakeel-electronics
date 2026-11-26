@@ -589,7 +589,7 @@
 </nav>
 
 <script>
-var V = "104";  // cache-buster: bump when you upload new app files
+var V = "105";  // cache-buster: bump when you upload new app files
 
 /* ---------- navigation ---------- */
 var stage = document.getElementById("stage");
@@ -604,7 +604,7 @@ function show(tab, src){
   if(!frames[tab]){
     var f = document.createElement("iframe");
     f.src = src + "?v=" + V;
-    f.setAttribute("allow", "clipboard-write");
+    f.setAttribute("allow", "clipboard-write; web-share");
     stage.appendChild(f);
     frames[tab] = f;
     requestAnimationFrame(function(){ f.classList.add("on"); });
