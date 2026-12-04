@@ -68,10 +68,18 @@ svg{flex:none}
 .phbox>svg{width:30px;height:30px;color:var(--brand)} .phbox b{color:var(--ink);font-weight:600} .phbox>span{font-size:13px;max-width:340px}
 .phbox.has{border-style:solid;background:#fff;padding:8px} .phbox.drag{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 8%,var(--surface))}
 .phbig img{max-width:100%;max-height:52vh;border-radius:10px;display:block}
-.ph{width:32px;height:32px;border-radius:8px;border:1px dashed var(--line);background:var(--surface-2);display:grid;place-items:center;cursor:pointer;padding:0;overflow:hidden;color:var(--faint)}
+.ph{width:32px;height:32px;border-radius:8px;border:1.5px dashed color-mix(in srgb,var(--brand) 50%,var(--line));background:color-mix(in srgb,var(--brand) 7%,var(--surface));display:grid;place-items:center;cursor:pointer;padding:0;overflow:hidden;color:var(--brand)}
 .ph svg{width:15px;height:15px} .ph.has{border:1px solid var(--line);background:#fff} .ph img{width:100%;height:100%;object-fit:cover;display:block} .ph:hover{border-color:var(--brand);color:var(--brand)}
 .ph.big{width:72px;height:72px;border-radius:12px;flex:none} .ph.big svg{width:22px;height:22px}
 .prph{display:flex;gap:14px;align-items:center;margin-bottom:18px} .prph b{font-weight:600}
+.phm{display:none}
+.side-foot .ver{display:block;width:100%;font-size:10.5px;opacity:.55;margin-top:4px}
+.phl{display:grid;gap:8px}
+.phl-r{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.phl-r:hover{border-color:var(--brand)} .phl-r .ph.big{width:64px;height:64px}
+.phl-t{flex:1;min-width:0;display:flex;flex-direction:column} .phl-t small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phl-a{color:var(--brand);font-weight:600;font-size:13px;white-space:nowrap}
+@media (max-width:760px){.it-r .ph{width:46px;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.it-r .ph:not(.has) .phm{display:block;font-size:10px;line-height:1;font-weight:600}.it-r .ph svg{width:17px;height:17px}}
 .lead.lph{overflow:hidden;background:#fff;border:1px solid var(--line)} .lead img{width:100%;height:100%;object-fit:cover;display:block} .btn.wx{background:#07C160;border-color:#07C160;color:#fff} .btn.wx:hover{background:#06AD56;border-color:#06AD56} .btn.wx svg{color:#fff} .warn-t{color:var(--warn)}
 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .hint{color:var(--muted);font-size:12.5px;margin:6px 0 0}
@@ -491,7 +499,7 @@ body.ro .w{display:none!important}
   <aside class="side" id="side" aria-label="Main menu">
     <div class="brand"><div class="logo">SE</div><div><b>Demand &amp; PO</b><small id="shopName">Shakeel Electronics</small></div></div>
     <nav id="nav"></nav>
-    <div class="side-foot"><span class="sync loading" id="sync"><i></i><span id="syncTxt">Connecting…</span></span><span id="rateTxt"></span></div>
+    <div class="side-foot"><span class="sync loading" id="sync"><i></i><span id="syncTxt">Connecting…</span></span><span id="rateTxt"></span><span class="ver">Version 4 Dec 2026 · photos</span></div>
   </aside>
   <div class="scrim" data-act="menuClose"></div>
   <div class="main">
@@ -1442,7 +1450,7 @@ V.vendors={frame:()=>`
 
 /* ---------- setup ---------- */
 V.setup={frame:()=>{const s=S.settings;return `
-  <div class="ph"><div><h2 class="ph-t">Setup</h2><p class="ph-s">Rates, PO details and your data</p></div></div>
+  <div class="ph"><div><h2 class="ph-t">Setup</h2><p class="ph-s">Rates, PO details and your data · Version 4 Dec 2026 (photos)</p></div></div>
   <div class="grid-2"><div class="stack">
   <div class="card"><div class="card-h"><h3>Rates and pricing</h3></div><div class="card-b"><p class="hint" style="margin:0 0 14px">Rupees for one unit. New POs and payments start from these; each PO keeps the rate it was made with.</p>
    <div class="form">${F.num('s_rmb','1 RMB (¥) = Rs',s.rmb)}${F.num('s_usd','1 USD ($) = Rs',s.usd)}${F.sel('s_cur','Default PO currency',opts(CURS,s.defCur))}${F.num('s_margin','Selling margin on landed cost (%)',s.margin)}${F.sel('s_alloc','Split freight and customs by',opts([['value','Item value'],['qty','Item quantity']],s.alloc))}</div>
@@ -1584,13 +1592,13 @@ function poEditor(id,preset){
       onClose:()=>{if(timer)flush();else if(!saved&&p.items.length&&!p.vendorId)toast('PO was not saved because it had no vendor.','bad');},
       mount(r){
         const showRecv=()=>['Shipped','Received'].includes(p.status);
-        r.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(!b)return;e.preventDefault();const it=p.items.find(x=>x.id===b.dataset.ph);if(!it)return;
-          if(!it.productId){if(RO)return;if(!(it.partNo||'').trim()&&!(it.name||'').trim())return toast('Type the part number first','bad');const f=matchProduct(it.partNo)||(!(it.partNo||'').trim()?findProduct('',it.name):null);it.productId=f?f.id:put('products',{id:uid(),partNo:(it.partNo||'').trim(),name:it.name||'',catId:it.catId||null,unit:'pcs',vendorId:p.vendorId||null,created:today()}).id;touch();}
-          photoDrawer(it.productId);});
+        const ensurePid=it=>{if(it.productId)return it.productId;if(RO)return null;if(!(it.partNo||'').trim()&&!(it.name||'').trim()){toast('Type the part number first','bad');return null;}const f=matchProduct(it.partNo)||(!(it.partNo||'').trim()?findProduct('',it.name):null);it.productId=f?f.id:put('products',{id:uid(),partNo:(it.partNo||'').trim(),name:it.name||'',catId:it.catId||null,unit:'pcs',vendorId:p.vendorId||null,created:today()}).id;touch();return it.productId;};
+        r.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(!b)return;e.preventDefault();const it=p.items.find(x=>x.id===b.dataset.ph);if(!it)return;const pid=ensurePid(it);if(pid)photoDrawer(pid);});
+        r.addEventListener('click',e=>{if(!e.target.closest('#po_photos'))return;e.preventDefault();if(!p.items.length)return toast('Add parts first, then their photos','bad');poPhotosDrawer(p,ensurePid);});
         const toOrderCount=()=>list('demands').filter(d=>isToOrder(d)&&(!p.vendorId||d.vendorId===p.vendorId)&&!p.items.some(i=>i.demandId===d.id)).length;
         const itRow=(it,i,rc)=>{const d=it.demandId&&get('demands',it.demandId);const short=rc&&it.recvQty!==''&&it.recvQty!=null&&num(it.recvQty)<num(it.qty);
           const hi=hasImg(it.productId);
-          return `<div class="it-r" data-iid="${it.id}"><span class="n">${i+1}</span><button class="ph c-ph w${hi?' has':''}" type="button" data-ph="${it.id}"${hi?` data-thumb="${it.productId}"`:''} title="${hi?'Photo':'Add photo'}" aria-label="${hi?'Photo of':'Add photo for'} ${esc(it.partNo||'this part')}">${thumbHTML(it.productId)||svg('camera')}</button>
+          return `<div class="it-r" data-iid="${it.id}"><span class="n">${i+1}</span><button class="ph c-ph w${hi?' has':''}" type="button" data-ph="${it.id}"${hi?` data-thumb="${it.productId}"`:''} title="${hi?'Photo':'Add photo'}" aria-label="${hi?'Photo of':'Add photo for'} ${esc(it.partNo||'this part')}">${thumbHTML(it.productId)||svg('camera')+'<small class="phm">Photo</small>'}</button>
           <label class="cl c-pn" data-l="Part no"><input class="mono" data-f="partNo" value="${esc(it.partNo||'')}" spellcheck="false" aria-label="Part number"></label>
           <label class="cl c-nm" data-l="Description"><input data-f="name" value="${esc(it.name||'')}" aria-label="Description"></label>
           <label class="cl c-q" data-l="Qty"><input class="r" data-f="qty" inputmode="decimal" value="${esc(it.qty??'')}" aria-label="Quantity"></label>
@@ -1600,8 +1608,8 @@ function poEditor(id,preset){
           <button class="x c-x w" type="button" data-rm="${it.id}" aria-label="Remove line">${svg('x')}</button>
           ${d?`<span class="it-d">${esc(d.no)}${d.customer?' · for '+esc(d.customer):''}</span>`:''}</div>`;};
         const renderItems=focusSel=>{const rc=showRecv(),box=$('#po_items',r),n=toOrderCount();box.classList.toggle('recv',rc);
-          box.innerHTML=`<div class="it-h"><span>#</span><span></span><span>Part no</span><span>Description</span><span class="r">Qty</span><span class="r">Price ${esc(p.currency)}</span>${rc?'<span class="r">Received</span>':''}<span class="r">Amount</span><span></span></div>${p.items.map((it,i)=>itRow(it,i,rc)).join('')}
-          <div class="it-new w">${svg('plus')}<div class="ta-host"><input class="in mono" id="po_new" placeholder="Add part: type part no, or paste many lines" autocomplete="off" spellcheck="false" aria-label="Add part"></div><button class="btn sm" id="po_fromD" type="button">From demand${n?` (${n})`:''}</button><button class="btn sm" id="po_paste" type="button">${svg('paste')}Paste</button>${rc&&p.status!=='Received'?`<button class="btn sm primary" id="po_rcvAll" type="button">${svg('check')}All received</button>`:''}</div>`;
+          box.innerHTML=`<div class="it-h"><span>#</span><span style="font-size:11px">Photo</span><span>Part no</span><span>Description</span><span class="r">Qty</span><span class="r">Price ${esc(p.currency)}</span>${rc?'<span class="r">Received</span>':''}<span class="r">Amount</span><span></span></div>${p.items.map((it,i)=>itRow(it,i,rc)).join('')}
+          <div class="it-new w">${svg('plus')}<div class="ta-host"><input class="in mono" id="po_new" placeholder="Add part: type part no, or paste many lines" autocomplete="off" spellcheck="false" aria-label="Add part"></div><button class="btn sm" id="po_fromD" type="button">From demand${n?` (${n})`:''}</button><button class="btn sm" id="po_paste" type="button">${svg('paste')}Paste</button><button class="btn sm" id="po_photos" type="button">${svg('camera')}Photos${p.items.length?` ${p.items.filter(i=>hasImg(i.productId)).length}/${p.items.length}`:''}</button>${rc&&p.status!=='Received'?`<button class="btn sm primary" id="po_rcvAll" type="button">${svg('check')}All received</button>`:''}</div>`;
           bindNew();updSum();fillThumbs(box);if(focusSel){const e=r.querySelector(focusSel);if(e){e.focus();try{e.select();}catch(x){}}}};
         const addProduct=pr=>{const ex2=p.items.find(i=>i.productId===pr.id);if(ex2){toast(`${pr.partNo} is already on line ${p.items.indexOf(ex2)+1}`);renderItems(`[data-iid="${ex2.id}"] [data-f="qty"]`);return;}
           const lp=lastPrice(pr.id,p.vendorId);const it={id:uid(),productId:pr.id,partNo:pr.partNo||'',name:pr.name||'',catId:pr.catId||null,qty:1,price:lp?conv(lp.price,lp.currency,p.currency):0};p.items.push(it);touch();renderItems(`[data-iid="${it.id}"] [data-f="qty"]`);};
@@ -1837,6 +1845,12 @@ async function setProductPhoto(pid,img){
 const THUMB_IO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;THUMB_IO.unobserve(en.target);showThumb(en.target);}),{rootMargin:'300px'}):null;
 function showThumb(e){loadImg(e.dataset.thumb).then(im=>{if(im&&e.isConnected){e.innerHTML=`<img src="${im.thumb}" alt="">`;e.classList.add('has');}});}
 function fillThumbs(root){$$('[data-thumb]',root||document).forEach(e=>{if(e.querySelector('img'))return;if(THUMB_IO)THUMB_IO.observe(e);else showThumb(e);});}
+function poPhotosDrawer(p,ensurePid){
+  openDrawer(()=>{const n=p.items.filter(i=>hasImg(i.productId)).length;return {kind:'modal',title:'Photos for the supplier',sub:`${esc(p.no||'New PO')} · tap a part to add or change its photo`,
+    body:`<div class="phl">${p.items.map(it=>{const hi=hasImg(it.productId);return `<button class="phl-r" type="button" data-pl="${it.id}"><span class="ph big${hi?' has':''}"${hi?` data-thumb="${it.productId}"`:''}>${thumbHTML(it.productId)||svg('camera')}</span><span class="phl-t"><b class="mono">${esc(it.partNo||'—')}</b><small>${esc(it.name||'')}</small></span><span class="phl-a">${hi?'Change':'Add photo'}</span></button>`;}).join('')}</div>`,
+    foot:`<span class="muted" style="font-size:13px">${n} of ${p.items.length} part${p.items.length>1?'s have':' has'} a photo</span><span class="sp"></span><button class="btn primary" data-act="back" data-primary>Done</button>`,
+    mount(r){fillThumbs(r);r.addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(!b)return;const it=p.items.find(x=>x.id===b.dataset.pl);if(!it)return;const pid=ensurePid(it);if(pid)photoDrawer(pid);});}};});
+}
 function photoDrawer(pid,onDone){
   if(!get('products',pid))return;let busy=false;
   const take=async file=>{if(busy||RO)return;if(file&&file.type&&!/^image\//.test(file.type))return toast('That is not a photo. Choose a JPG or PNG.','bad');busy=true;
