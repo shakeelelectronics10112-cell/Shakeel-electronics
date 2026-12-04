@@ -68,18 +68,21 @@ svg{flex:none}
 .phbox>svg{width:30px;height:30px;color:var(--brand)} .phbox b{color:var(--ink);font-weight:600} .phbox>span{font-size:13px;max-width:340px}
 .phbox.has{border-style:solid;background:#fff;padding:8px} .phbox.drag{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 8%,var(--surface))}
 .phbig img{max-width:100%;max-height:52vh;border-radius:10px;display:block}
-.ph{width:32px;height:32px;border-radius:8px;border:1.5px dashed color-mix(in srgb,var(--brand) 50%,var(--line));background:color-mix(in srgb,var(--brand) 7%,var(--surface));display:grid;place-items:center;cursor:pointer;padding:0;overflow:hidden;color:var(--brand)}
-.ph svg{width:15px;height:15px} .ph.has{border:1px solid var(--line);background:#fff} .ph img{width:100%;height:100%;object-fit:cover;display:block} .ph:hover{border-color:var(--brand);color:var(--brand)}
-.ph.big{width:72px;height:72px;border-radius:12px;flex:none} .ph.big svg{width:22px;height:22px}
+.phb{width:32px;height:32px;border-radius:8px;border:1.5px dashed color-mix(in srgb,var(--brand) 50%,var(--line));background:color-mix(in srgb,var(--brand) 7%,var(--surface));display:grid;place-items:center;cursor:pointer;padding:0;overflow:hidden;color:var(--brand)}
+.phb svg{width:15px;height:15px} .phb.has{border:1px solid var(--line);background:#fff} .phb img{width:100%;height:100%;object-fit:cover;display:block} .phb:hover{border-color:var(--brand);color:var(--brand)}
+.phb.big{width:72px;height:72px;border-radius:12px;flex:none} .phb.big svg{width:22px;height:22px}
 .prph{display:flex;gap:14px;align-items:center;margin-bottom:18px} .prph b{font-weight:600}
 .phm{display:none}
+.phb{position:relative} .phb.new{border:1.5px solid var(--brand)}
+.phx{position:absolute;top:0;right:0;width:17px;height:17px;border-radius:0 0 0 7px;background:rgba(16,24,40,.78);color:#fff;font-size:13px;line-height:16px;text-align:center;font-weight:600}
+.phb.xs{width:24px;height:24px;border-radius:6px;display:inline-grid;vertical-align:middle;margin-right:8px;border-style:solid}
 .side-foot .ver{display:block;width:100%;font-size:10.5px;opacity:.55;margin-top:4px}
 .phl{display:grid;gap:8px}
 .phl-r{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;text-align:left;font:inherit;color:inherit}
-.phl-r:hover{border-color:var(--brand)} .phl-r .ph.big{width:64px;height:64px}
+.phl-r:hover{border-color:var(--brand)} .phl-r .phb.big{width:64px;height:64px}
 .phl-t{flex:1;min-width:0;display:flex;flex-direction:column} .phl-t small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .phl-a{color:var(--brand);font-weight:600;font-size:13px;white-space:nowrap}
-@media (max-width:760px){.it-r .ph{width:46px;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.it-r .ph:not(.has) .phm{display:block;font-size:10px;line-height:1;font-weight:600}.it-r .ph svg{width:17px;height:17px}}
+@media (max-width:760px){.it-r .phb{width:46px;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.it-r .phb:not(.has) .phm{display:block;font-size:10px;line-height:1;font-weight:600}.it-r .phb svg{width:17px;height:17px}}
 .lead.lph{overflow:hidden;background:#fff;border:1px solid var(--line)} .lead img{width:100%;height:100%;object-fit:cover;display:block} .btn.wx{background:#07C160;border-color:#07C160;color:#fff} .btn.wx:hover{background:#06AD56;border-color:#06AD56} .btn.wx svg{color:#fff} .warn-t{color:var(--warn)}
 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .hint{color:var(--muted);font-size:12.5px;margin:6px 0 0}
@@ -302,12 +305,12 @@ button.st:hover{filter:brightness(.97)}
 .hbar>i{display:block;height:100%;border-radius:99px;background:var(--bad)}
 
 /* ---------- quick add ---------- */
-.quick{display:grid;grid-template-columns:minmax(0,2.1fr) 90px minmax(0,1.15fr) minmax(0,1.25fr) auto auto;grid-template-areas:"part qty cat cust urg add" "hint hint hint hint hint hint";gap:8px 8px;padding:12px;margin-bottom:18px;align-items:center;border-color:color-mix(in srgb,var(--brand) 22%,var(--line))}
-.quick .q-part{grid-area:part}.quick .q-qty{grid-area:qty}.quick .q-cat{grid-area:cat}.quick .q-cust{grid-area:cust}.quick .q-urg{grid-area:urg}.quick .q-add{grid-area:add}
+.quick{display:grid;grid-template-columns:minmax(0,2.1fr) 90px minmax(0,1.15fr) minmax(0,1.25fr) auto auto auto;grid-template-areas:"part qty cat cust urg ph add" "hint hint hint hint hint hint hint";gap:8px 8px;padding:12px;margin-bottom:18px;align-items:center;border-color:color-mix(in srgb,var(--brand) 22%,var(--line))}
+.quick .q-part{grid-area:part}.quick .q-qty{grid-area:qty}.quick .q-cat{grid-area:cat}.quick .q-cust{grid-area:cust}.quick .q-urg{grid-area:urg}.quick .q-add{grid-area:add}.quick .q-ph{grid-area:ph;width:38px;height:38px}
 .quick .q-hint{grid-area:hint;font-size:12.5px;color:var(--muted);padding:0 2px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-height:18px}
 .quick .q-hint b{color:var(--ink-2);font-weight:500}
 .q-label{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--brand-ink);margin-bottom:8px}
-@media (max-width:760px){.quick{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) auto;grid-template-areas:"part part part" "qty cat urg" "cust cust add" "hint hint hint"}}
+@media (max-width:760px){.quick{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) auto;grid-template-areas:"part part ph" "qty cat urg" "cust cust add" "hint hint hint"}.quick .q-ph{justify-self:start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}.quick .q-ph:not(.has) .phm{display:block;font-size:9.5px;line-height:1;font-weight:600}}
 .ta-host{position:relative;min-width:0}
 .ta{position:absolute;left:0;top:calc(100% + 4px);z-index:90;width:max(100%,340px);max-width:min(560px,92vw);background:var(--surface);border:1px solid var(--line);border-radius:11px;box-shadow:var(--sh-3);max-height:320px;overflow:auto;padding:4px}
 .ta[hidden]{display:none}
@@ -499,7 +502,7 @@ body.ro .w{display:none!important}
   <aside class="side" id="side" aria-label="Main menu">
     <div class="brand"><div class="logo">SE</div><div><b>Demand &amp; PO</b><small id="shopName">Shakeel Electronics</small></div></div>
     <nav id="nav"></nav>
-    <div class="side-foot"><span class="sync loading" id="sync"><i></i><span id="syncTxt">Connecting…</span></span><span id="rateTxt"></span><span class="ver">Version 4 Dec 2026 · photos</span></div>
+    <div class="side-foot"><span class="sync loading" id="sync"><i></i><span id="syncTxt">Connecting…</span></span><span id="rateTxt"></span><span class="ver">Version 4 Dec 2026 · demand photos</span></div>
   </aside>
   <div class="scrim" data-act="menuClose"></div>
   <div class="main">
@@ -1174,8 +1177,9 @@ V.demand={frame:()=>`
     <select class="in q-cat" id="qa_cat" aria-label="Category"></select>
     <input class="in q-cust" id="qa_cust" placeholder="Customer (optional)" list="custList" autocomplete="off" aria-label="Customer">
     <button class="tgl q-urg" id="qa_urg" type="button" aria-pressed="false">Urgent</button>
+    <button class="phb q-ph w" id="qa_ph" type="button" aria-label="Photo of the part (optional)"></button><input type="file" id="qa_phf" accept="image/*" hidden>
     <button class="btn primary q-add" id="qa_add" type="button">${svg('plus')}Add</button>
-    <div class="q-hint" id="qa_hint">Type a part, <b>Tab</b> to qty, <b>Enter</b> to add. For a known part the category, vendor and last price fill in by themselves; for a new part pick the category.</div></div>
+    <div class="q-hint" id="qa_hint"><span>Type a part, <b>Tab</b> to qty, <b>Enter</b> to add. The camera box adds a photo of the part. For a known part the category, vendor and last price fill in by themselves; for a new part pick the category.</span></div></div>
   <datalist id="custList"></datalist>
   <div class="toolbar">${sbox('dq','Filter by part, customer, vendor, DM no')}<select class="in" id="dcat" data-ui="dcat" aria-label="Category"></select></div>
   <div id="vbody"></div>`,
@@ -1184,18 +1188,20 @@ V.demand={frame:()=>`
     fillQaCat(LAST.qaCat||'');hookNew('qa_cat','cat');
     qc.addEventListener('change',()=>{if(qc.value!=='__new'){remember('qaCat',qc.value);if(picked)showHint(picked);}});
     let picked=null;const H0=hint.innerHTML;
+    const ph=pendPhoto($('#qa_ph'),$('#qa_phf'),{getPid:()=>picked?picked.id:(part.value.trim()?(matchProduct(part.value)||{}).id:null),pasteRoot:$('.quick')});
     const showHint=p=>{if(!p){hint.innerHTML=H0;return;}const lp=lastPrice(p.id,p.vendorId);const open=list('demands').filter(d=>d.productId===p.id&&isToOrder(d));
       hint.innerHTML=`<b class="mono">${esc(p.partNo)}</b> ${esc(p.name||'')} · ${esc(catName(($('#qa_cat')||{}).value||p.catId))}${lp?` · last <b>${money(lp.price,lp.currency)}</b> from ${esc(vName(lp.vendorId))}, ${fdate(lp.date)}`:' · new to you'}${open.length?` · <span class="warn-t">already ${fmtQ(sum(open,d=>num(d.qty)))} on demand</span>`:''}`;};
     const autoCat=p=>{if(p&&p.catId&&S.categories[p.catId])qc.value=p.catId;else qc.value=S.categories[LAST.qaCat]?LAST.qaCat:'';};
-    attachTA(part,{onPick:p=>{picked=p;part.value=p.partNo||p.name;autoCat(p);showHint(p);qty.focus();qty.select();},onEnter:()=>{if(part.value.trim()){picked=matchProduct(part.value);autoCat(picked);showHint(picked);qty.focus();}}});
-    part.addEventListener('input',()=>{if(picked){picked=null;autoCat(null);}if(!part.value.trim())showHint(null);});
+    attachTA(part,{onPick:p=>{picked=p;part.value=p.partNo||p.name;autoCat(p);showHint(p);ph.draw();qty.focus();qty.select();},onEnter:()=>{if(part.value.trim()){picked=matchProduct(part.value);autoCat(picked);showHint(picked);ph.draw();qty.focus();}}});
+    part.addEventListener('input',()=>{if(picked){picked=null;autoCat(null);}if(!part.value.trim())showHint(null);ph.draw();});
     const add=()=>{
       const t=part.value.trim();if(!t){part.focus();return;}
       const q=num(qty.value);if(q<=0){qty.focus();qty.classList.add('err');setTimeout(()=>qty.classList.remove('err'),900);toast('Enter the quantity');return;}
       const cat=qc.value&&qc.value!=='__new'?qc.value:null;
       const d=quickDemand({product:picked||matchProduct(t),text:t,qty:q,customer:cust.value.trim(),urgent:urg.getAttribute('aria-pressed')==='true',catId:cat,setCat:true});
-      toast(`${d.no} added · ${d.partNo} × ${fmtQ(q)}${d.catId?' · '+catName(d.catId):''}`,{action:{label:'Undo',fn:()=>{remove('demands',d.id);toast('Removed');}}});
-      part.value='';qty.value='';cust.value='';urg.setAttribute('aria-pressed','false');picked=null;autoCat(null);showHint(null);part.focus();
+      const pp=ph.get();if(pp&&d.productId)setProductPhoto(d.productId,pp);
+      toast(`${d.no} added · ${d.partNo} × ${fmtQ(q)}${d.catId?' · '+catName(d.catId):''}${pp?' · photo saved':''}`,{action:{label:'Undo',fn:()=>{remove('demands',d.id);toast('Removed');}}});
+      part.value='';qty.value='';cust.value='';urg.setAttribute('aria-pressed','false');picked=null;autoCat(null);showHint(null);ph.clear();part.focus();
     };
     [qty,cust].forEach(e=>e.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();add();}}));
     urg.onclick=()=>urg.setAttribute('aria-pressed',String(urg.getAttribute('aria-pressed')!=='true'));
@@ -1225,7 +1231,7 @@ function dRow(d,o){
   const stc=d.status==='In PO'&&po?`<button class="st t-info" data-open="po:${po.id}">${esc(po.no)}</button>`:statusSel('dstatus',d.id,DEMAND_ST.filter(s=>s!=='In PO'),d.status);
   return `<div class="dt-r${sel?' is-sel':''}" data-open="demand:${d.id}">
    <label class="ck"><input type="checkbox" data-sel="${d.id}"${sel?' checked':''} aria-label="Select ${esc(d.no)}"></label>
-   <div class="cm"><div class="t">${d.priority==='Urgent'?'<span class="urg" title="Urgent"></span>':''}<span class="mono">${esc(d.partNo||'—')}</span>${d.sample?EX:''}</div><div class="s">${esc(d.name||catName(d.catId))} · ${esc(d.no)}</div></div>
+   <div class="cm"><div class="t">${d.priority==='Urgent'?'<span class="urg" title="Urgent"></span>':''}${hasImg(d.productId)?`<span class="phb xs has" data-thumb="${d.productId}">${thumbHTML(d.productId)}</span>`:''}<span class="mono">${esc(d.partNo||'—')}</span>${d.sample?EX:''}</div><div class="s">${esc(d.name||catName(d.catId))} · ${esc(d.no)}</div></div>
    <div class="hm r num"><b style="font-weight:600">${fmtQ(d.qty)}</b> <span class="muted">${esc(d.unit||'pcs')}</span></div>
    <div class="hm r num">${pr?`${pr}<span class="sub2">${d.quotedPrice?'quoted':'expected'}</span>`:'<span class="faint">—</span>'}</div>
    <div class="hm ell">${vcell}</div>
@@ -1450,7 +1456,7 @@ V.vendors={frame:()=>`
 
 /* ---------- setup ---------- */
 V.setup={frame:()=>{const s=S.settings;return `
-  <div class="ph"><div><h2 class="ph-t">Setup</h2><p class="ph-s">Rates, PO details and your data · Version 4 Dec 2026 (photos)</p></div></div>
+  <div class="ph"><div><h2 class="ph-t">Setup</h2><p class="ph-s">Rates, PO details and your data · Version 4 Dec 2026 (demand photos)</p></div></div>
   <div class="grid-2"><div class="stack">
   <div class="card"><div class="card-h"><h3>Rates and pricing</h3></div><div class="card-b"><p class="hint" style="margin:0 0 14px">Rupees for one unit. New POs and payments start from these; each PO keeps the rate it was made with.</p>
    <div class="form">${F.num('s_rmb','1 RMB (¥) = Rs',s.rmb)}${F.num('s_usd','1 USD ($) = Rs',s.usd)}${F.sel('s_cur','Default PO currency',opts(CURS,s.defCur))}${F.num('s_margin','Selling margin on landed cost (%)',s.margin)}${F.sel('s_alloc','Split freight and customs by',opts([['value','Item value'],['qty','Item quantity']],s.alloc))}</div>
@@ -1470,11 +1476,12 @@ V.setup={frame:()=>{const s=S.settings;return `
 
 /* ================= EDITORS ================= */
 function demandDrawer(id,preset){
-  const ex=id?get('demands',id):null;
+  const ex=id?get('demands',id):null;let dPend=null;
   const d=ex?cp(ex):Object.assign({id:uid(),no:nextNo('demands','DM-'),date:today(),qty:'',unit:'pcs',currency:S.settings.defCur,priority:'Normal',status:'New'},preset||{});
   openDrawer(()=>{const po=get('pos',d.poId);return {
     title:ex?`Demand <span class="mono muted" style="font-weight:500">${esc(d.no)}</span>`:'New demand',sub:ex?`Added ${longDate(d.date)}`:'',
-    body:`<div class="form">
+    body:`<div class="prph"><button class="phb big" type="button" id="d_ph" aria-label="Photo of the part"></button><div><b>Photo of the part</b><span class="sub2">Optional · saved with the part and sent to suppliers in price requests and POs. ${isPhoneUA()?'Tap the box to take a photo.':'Click the box, drag a photo onto it, or copy a photo and press Ctrl+V.'}</span></div></div><input type="file" id="d_phf" accept="image/*" hidden>
+    <div class="form">
       <label class="f wide"><span>Part no or product</span><input class="in mono" id="d_part" value="${esc(d.partNo||'')}" placeholder="Type a part number or name" autocomplete="off" spellcheck="false" ${ex?'':'autofocus'}></label>
       ${F.text('d_name','Description',d.name,'placeholder="e.g. TCON board 55 inch"')}
       ${F.sel('d_cat','Category',catOpts(d.catId))}
@@ -1495,8 +1502,9 @@ function demandDrawer(id,preset){
     foot:`${ex?`<button class="btn danger w" id="d_del">${svg('trash')}Delete</button>`:''}${ex&&!d.poId?`<button class="btn" id="d_ask">${svg('send')}Ask price</button>`:''}<span class="sp"></span><button class="btn" data-act="back">Cancel</button><button class="btn primary w" id="d_save" data-primary>Save demand</button>`,
     mount(r){
       const hint=()=>{const p=d.productId&&get('products',d.productId);const h=$('#d_hint',r);if(!p){h.textContent='';return;}const lp=lastPrice(p.id,val('d_vendor'));h.textContent=lp?`Last bought at ${money(lp.price,lp.currency)} from ${vName(lp.vendorId)} on ${longDate(lp.date)} (${lp.poNo}).`:'This part has not been bought yet.';};
-      attachTA($('#d_part',r),{onPick:p=>{$('#d_part').value=p.partNo||'';$('#d_name').value=p.name||'';$('#d_cat').value=p.catId||'';$('#d_unit').value=p.unit||'pcs';const lp=lastPrice(p.id,p.vendorId);if(!val('d_vendor')&&(p.vendorId||(lp&&lp.vendorId)))$('#d_vendor').value=p.vendorId||lp.vendorId;if(lp&&!val('d_target')){$('#d_cur').value=lp.currency;$('#d_target').value=lp.price;}d.productId=p.id;hint();$('#d_qty').focus();}});
-      $('#d_part',r).addEventListener('input',()=>{d.productId=null;});
+      const ph=pendPhoto($('#d_ph',r),$('#d_phf',r),{getPid:()=>d.productId||(val('d_part')?(matchProduct(val('d_part'))||{}).id:null),init:dPend,onChange:x=>{dPend=x;},pasteRoot:r});
+      attachTA($('#d_part',r),{onPick:p=>{$('#d_part').value=p.partNo||'';$('#d_name').value=p.name||'';$('#d_cat').value=p.catId||'';$('#d_unit').value=p.unit||'pcs';const lp=lastPrice(p.id,p.vendorId);if(!val('d_vendor')&&(p.vendorId||(lp&&lp.vendorId)))$('#d_vendor').value=p.vendorId||lp.vendorId;if(lp&&!val('d_target')){$('#d_cur').value=lp.currency;$('#d_target').value=lp.price;}d.productId=p.id;hint();ph.draw();$('#d_qty').focus();}});
+      $('#d_part',r).addEventListener('input',()=>{d.productId=null;ph.draw();});
       $('#d_vendor',r).addEventListener('change',hint);
       hookNew('d_cat','cat');hookNew('d_vendor','vendor');hint();
       const del=$('#d_del',r);if(del)del.onclick=()=>confirmBox(`Delete demand <b>${esc(d.no)}</b>?`,'Delete',()=>{remove('demands',d.id);back();toast('Demand deleted');},true);
@@ -1510,7 +1518,8 @@ function demandDrawer(id,preset){
         else{const p=get('products',pid);if(p&&((!p.catId&&catId)||(!p.name&&name))){const n=cp(p);if(!n.catId)n.catId=catId;if(!n.name)n.name=name;put('products',n);}}
         Object.assign(d,{productId:pid,partNo,name,catId,qty,unit,currency:val('d_cur'),targetPrice:num(val('d_target'))||null,quotedPrice:num(val('d_quoted'))||null,vendorId,priority:radioVal('d_pri')||'Normal',customer:val('d_cust'),needBy:val('d_need'),status:val('d_status'),date:val('d_date')||today(),note:val('d_note')});
         if(d.quotedPrice&&d.status==='New')d.status='Quoted';
-        put('demands',d);back();toast(`${d.no} saved`);
+        const pp=ph.get();if(pp)setProductPhoto(pid,pp);dPend=null;
+        put('demands',d);back();toast(`${d.no} saved${pp?' · photo saved':''}`);
       };
     }};});
 }
@@ -1598,7 +1607,7 @@ function poEditor(id,preset){
         const toOrderCount=()=>list('demands').filter(d=>isToOrder(d)&&(!p.vendorId||d.vendorId===p.vendorId)&&!p.items.some(i=>i.demandId===d.id)).length;
         const itRow=(it,i,rc)=>{const d=it.demandId&&get('demands',it.demandId);const short=rc&&it.recvQty!==''&&it.recvQty!=null&&num(it.recvQty)<num(it.qty);
           const hi=hasImg(it.productId);
-          return `<div class="it-r" data-iid="${it.id}"><span class="n">${i+1}</span><button class="ph c-ph w${hi?' has':''}" type="button" data-ph="${it.id}"${hi?` data-thumb="${it.productId}"`:''} title="${hi?'Photo':'Add photo'}" aria-label="${hi?'Photo of':'Add photo for'} ${esc(it.partNo||'this part')}">${thumbHTML(it.productId)||svg('camera')+'<small class="phm">Photo</small>'}</button>
+          return `<div class="it-r" data-iid="${it.id}"><span class="n">${i+1}</span><button class="phb c-ph w${hi?' has':''}" type="button" data-ph="${it.id}"${hi?` data-thumb="${it.productId}"`:''} title="${hi?'Photo':'Add photo'}" aria-label="${hi?'Photo of':'Add photo for'} ${esc(it.partNo||'this part')}">${thumbHTML(it.productId)||svg('camera')+'<small class="phm">Photo</small>'}</button>
           <label class="cl c-pn" data-l="Part no"><input class="mono" data-f="partNo" value="${esc(it.partNo||'')}" spellcheck="false" aria-label="Part number"></label>
           <label class="cl c-nm" data-l="Description"><input data-f="name" value="${esc(it.name||'')}" aria-label="Description"></label>
           <label class="cl c-q" data-l="Qty"><input class="r" data-f="qty" inputmode="decimal" value="${esc(it.qty??'')}" aria-label="Quantity"></label>
@@ -1845,9 +1854,26 @@ async function setProductPhoto(pid,img){
 const THUMB_IO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;THUMB_IO.unobserve(en.target);showThumb(en.target);}),{rootMargin:'300px'}):null;
 function showThumb(e){loadImg(e.dataset.thumb).then(im=>{if(im&&e.isConnected){e.innerHTML=`<img src="${im.thumb}" alt="">`;e.classList.add('has');}});}
 function fillThumbs(root){$$('[data-thumb]',root||document).forEach(e=>{if(e.querySelector('img'))return;if(THUMB_IO)THUMB_IO.observe(e);else showThumb(e);});}
+function pendPhoto(btn,fileInput,o){
+  let pend=o.init||null;
+  const draw=()=>{const pid=o.getPid();
+    if(pend){btn.innerHTML=`<img src="${pend.src}" alt=""><span class="phx" data-x title="Remove this photo">×</span>`;btn.classList.add('has','new');btn.title='Photo ready · saved with the part when you add it';}
+    else if(pid&&hasImg(pid)){const t=thumbHTML(pid);btn.innerHTML=t||svg('camera');btn.classList.add('has');btn.classList.remove('new');btn.title='This part already has a photo · click to replace it';if(!t)loadImg(pid).then(()=>{if(!pend&&o.getPid()===pid&&btn.isConnected)draw();});}
+    else{btn.innerHTML=svg('camera')+'<small class="phm">Photo</small>';btn.classList.remove('has','new');btn.title=isPhoneUA()?'Take a photo of the part (optional)':'Add a photo of the part (optional) · or paste one with Ctrl+V';}
+    if(o.onChange)o.onChange(pend);};
+  const take=async f=>{if(!f)return;if(f.type&&!/^image\//.test(f.type))return toast('That is not a photo. Choose a JPG or PNG.','bad');try{pend=await readPhoto(f);draw();toast('Photo ready · it is saved with the part');}catch(e){console.warn(e);toast("That file couldn't be read as a photo. Try a JPG or PNG.",'bad');}};
+  btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(e.target.closest('[data-x]')){pend=null;draw();return;}if(!RO)fileInput.click();});
+  fileInput.addEventListener('change',()=>{const f=fileInput.files&&fileInput.files[0];fileInput.value='';if(f)take(f);});
+  const root=o.pasteRoot;
+  if(root){root.addEventListener('paste',e=>{const it=[...((e.clipboardData||{}).items||[])].find(x=>x.kind==='file'&&/^image\//.test(x.type));if(!it)return;e.preventDefault();take(it.getAsFile());});
+    root.addEventListener('dragover',e=>{if([...((e.dataTransfer||{}).types||[])].includes('Files'))e.preventDefault();});
+    root.addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f&&/^image\//.test(f.type)){e.preventDefault();take(f);}});}
+  draw();
+  return {get:()=>pend,clear:()=>{pend=null;draw();},draw};
+}
 function poPhotosDrawer(p,ensurePid){
   openDrawer(()=>{const n=p.items.filter(i=>hasImg(i.productId)).length;return {kind:'modal',title:'Photos for the supplier',sub:`${esc(p.no||'New PO')} · tap a part to add or change its photo`,
-    body:`<div class="phl">${p.items.map(it=>{const hi=hasImg(it.productId);return `<button class="phl-r" type="button" data-pl="${it.id}"><span class="ph big${hi?' has':''}"${hi?` data-thumb="${it.productId}"`:''}>${thumbHTML(it.productId)||svg('camera')}</span><span class="phl-t"><b class="mono">${esc(it.partNo||'—')}</b><small>${esc(it.name||'')}</small></span><span class="phl-a">${hi?'Change':'Add photo'}</span></button>`;}).join('')}</div>`,
+    body:`<div class="phl">${p.items.map(it=>{const hi=hasImg(it.productId);return `<button class="phl-r" type="button" data-pl="${it.id}"><span class="phb big${hi?' has':''}"${hi?` data-thumb="${it.productId}"`:''}>${thumbHTML(it.productId)||svg('camera')}</span><span class="phl-t"><b class="mono">${esc(it.partNo||'—')}</b><small>${esc(it.name||'')}</small></span><span class="phl-a">${hi?'Change':'Add photo'}</span></button>`;}).join('')}</div>`,
     foot:`<span class="muted" style="font-size:13px">${n} of ${p.items.length} part${p.items.length>1?'s have':' has'} a photo</span><span class="sp"></span><button class="btn primary" data-act="back" data-primary>Done</button>`,
     mount(r){fillThumbs(r);r.addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(!b)return;const it=p.items.find(x=>x.id===b.dataset.pl);if(!it)return;const pid=ensurePid(it);if(pid)photoDrawer(pid);});}};});
 }
@@ -2211,7 +2237,7 @@ function productDrawer(id,preset,cb){
   openDrawer(()=>{const sx=ex?productStats()[p.id]:null,ds=ex?list('demands').filter(d=>d.productId===p.id).sort(byDateDesc).slice(0,8):[];
     return {title:ex?`<span class="mono">${esc(p.partNo||p.name)}</span>`:'New product',sub:ex?esc(p.name||catName(p.catId)):'',
     body:`${sx&&sx.last?`<div class="info-row" style="margin-bottom:18px"><span>Last <b>${money(sx.last.price,sx.last.currency)}</b> · ${esc(vName(sx.last.vendorId))}</span><span>Landed <b>${rs(sx.last.landedUnit)}</b></span><span>Sell at <b>${rs(sellPrice(sx.last.landedUnit))}</b></span><span>Bought <b>${fmtQ(sx.ordered)}</b></span>${sx.onOrder?`<span>Coming <b>${fmtQ(sx.onOrder)}</b></span>`:''}</div>`:''}
-    ${ex?`<div class="prph"><button class="ph big${hasImg(p.id)?' has':''}" type="button" id="pr_ph"${hasImg(p.id)?` data-thumb="${p.id}"`:''} aria-label="Photo">${thumbHTML(p.id)||svg('camera')}</button><div><b>${hasImg(p.id)?'Photo':'No photo yet'}</b><span class="sub2">Goes into the Excel PO, price request, PO picture and PDF for suppliers</span>${RO?'':`<button class="lnk" id="pr_ph2" type="button">${hasImg(p.id)?'Change or remove':'Add photo'}</button>`}</div></div>`:''}
+    ${ex?`<div class="prph"><button class="phb big${hasImg(p.id)?' has':''}" type="button" id="pr_ph"${hasImg(p.id)?` data-thumb="${p.id}"`:''} aria-label="Photo">${thumbHTML(p.id)||svg('camera')}</button><div><b>${hasImg(p.id)?'Photo':'No photo yet'}</b><span class="sub2">Goes into the Excel PO, price request, PO picture and PDF for suppliers</span>${RO?'':`<button class="lnk" id="pr_ph2" type="button">${hasImg(p.id)?'Change or remove':'Add photo'}</button>`}</div></div>`:''}
     <div class="form">${F.text('pr_part','Part no',p.partNo,(ex?'':'autofocus ')+'spellcheck="false"')}${F.text('pr_name','Description',p.name)}${F.sel('pr_cat','Category',catOpts(p.catId))}${F.sel('pr_unit','Unit',opts(UNITS,p.unit))}${F.sel('pr_vendor','Usual vendor',vendorOpts(p.vendorId,'None'))}${F.num('pr_sell','Your selling price (Rs)',p.sellPrice||'')}${F.area('pr_note','Note (compatible models, specs)',p.note)}</div>
     ${sx&&sx.hist.length?`<div class="dw-sec"><h4>Price history</h4><div class="scroll"><table class="tbl"><thead><tr><th>Date</th><th>PO · vendor</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Landed</th></tr></thead><tbody>${sx.hist.map(h=>`<tr class="click" data-open="po:${h.poId}"><td>${fdate(h.date)}</td><td><span class="mono">${esc(h.poNo)}</span> · ${esc(vName(h.vendorId))}</td><td class="r">${fmtQ(h.qty)}</td><td class="r">${money(h.price,h.currency)}</td><td class="r">${rs(h.landedUnit)}</td></tr>`).join('')}</tbody></table></div></div>`:''}
     ${ds.length?`<div class="dw-sec"><h4>Demands</h4><table class="tbl">${ds.map(d=>`<tr class="click" data-open="demand:${d.id}"><td><span class="mono">${esc(d.no)}</span> · ${fdate(d.date)}<span class="sub2">${esc(d.customer||'')}</span></td><td class="r">${fmtQ(d.qty)}</td><td class="r">${st(d.status)}</td></tr>`).join('')}</table></div>`:''}`,
@@ -2597,7 +2623,7 @@ async function boot(){
 }
 if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});});}
 
-window.__dpo={S,put,IMG,loadImg,rfqExcel,photoDrawer,poPNG,sendPOWeChat,vendorChat,itemRows,paletteItems,packText,deliverText,invStats,invLabel,arrivalLines,arrivalText,nextInvNo,excelBook,poExcel,rfqExcel,DOCS,PEND,cloudInfo:()=>({mode,inflight,INDEX,SUBS:Object.keys(SUBS)}),poPDF,backupJSON,poTotal,poPaid,payState,landed,vendorLedger,productStats,sellPrice,poText,parseList,nextNo,savePO,go,rsShort,matchProduct};
+window.__dpo={S,put,demandDrawer,IMG,loadImg,rfqExcel,photoDrawer,poPNG,sendPOWeChat,vendorChat,itemRows,paletteItems,packText,deliverText,invStats,invLabel,arrivalLines,arrivalText,nextInvNo,excelBook,poExcel,rfqExcel,DOCS,PEND,cloudInfo:()=>({mode,inflight,INDEX,SUBS:Object.keys(SUBS)}),poPDF,backupJSON,poTotal,poPaid,payState,landed,vendorLedger,productStats,sellPrice,poText,parseList,nextNo,savePO,go,rsShort,matchProduct};
 boot();
 })();
 </script>
