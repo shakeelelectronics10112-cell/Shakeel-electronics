@@ -63,7 +63,16 @@ h1,h2,h3,h4{margin:0;text-wrap:balance}
 svg{flex:none}
 .mono{font-family:var(--fm);font-weight:500;letter-spacing:-.015em}
 .num{font-variant-numeric:tabular-nums}
-.muted{color:var(--muted)} .faint{color:var(--faint)} .bad-t{color:var(--bad)} .ok-t{color:var(--ok)} .vio-t{color:var(--vio)} .btn.wx{background:#07C160;border-color:#07C160;color:#fff} .btn.wx:hover{background:#06AD56;border-color:#06AD56} .btn.wx svg{color:#fff} .warn-t{color:var(--warn)}
+.muted{color:var(--muted)} .faint{color:var(--faint)} .bad-t{color:var(--bad)} .ok-t{color:var(--ok)} .vio-t{color:var(--vio)}
+.phbox{display:grid;place-items:center;align-content:center;gap:6px;min-height:240px;border:1.5px dashed var(--line);border-radius:14px;background:var(--surface-2);color:var(--muted);text-align:center;cursor:pointer;padding:18px}
+.phbox>svg{width:30px;height:30px;color:var(--brand)} .phbox b{color:var(--ink);font-weight:600} .phbox>span{font-size:13px;max-width:340px}
+.phbox.has{border-style:solid;background:#fff;padding:8px} .phbox.drag{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 8%,var(--surface))}
+.phbig img{max-width:100%;max-height:52vh;border-radius:10px;display:block}
+.ph{width:32px;height:32px;border-radius:8px;border:1px dashed var(--line);background:var(--surface-2);display:grid;place-items:center;cursor:pointer;padding:0;overflow:hidden;color:var(--faint)}
+.ph svg{width:15px;height:15px} .ph.has{border:1px solid var(--line);background:#fff} .ph img{width:100%;height:100%;object-fit:cover;display:block} .ph:hover{border-color:var(--brand);color:var(--brand)}
+.ph.big{width:72px;height:72px;border-radius:12px;flex:none} .ph.big svg{width:22px;height:22px}
+.prph{display:flex;gap:14px;align-items:center;margin-bottom:18px} .prph b{font-weight:600}
+.lead.lph{overflow:hidden;background:#fff;border:1px solid var(--line)} .lead img{width:100%;height:100%;object-fit:cover;display:block} .btn.wx{background:#07C160;border-color:#07C160;color:#fff} .btn.wx:hover{background:#06AD56;border-color:#06AD56} .btn.wx svg{color:#fff} .warn-t{color:var(--warn)}
 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .hint{color:var(--muted);font-size:12.5px;margin:6px 0 0}
 .sp{flex:1}
@@ -376,8 +385,8 @@ button.st:hover{filter:brightness(.97)}
 .po-head{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
 @media (max-width:560px){.po-head{grid-template-columns:repeat(2,minmax(0,1fr))}.po-head .f:first-child{grid-column:1/-1}}
 .items{border:1px solid var(--line);border-radius:12px;background:var(--surface)}
-.it-h,.it-r{display:grid;grid-template-columns:26px minmax(120px,1.05fr) minmax(0,1.6fr) 74px 100px 112px 30px;gap:8px;align-items:center;padding:0 10px}
-.items.recv .it-h,.items.recv .it-r{grid-template-columns:26px minmax(110px,1fr) minmax(0,1.35fr) 66px 92px 76px 104px 30px}
+.it-h,.it-r{display:grid;grid-template-columns:26px 32px minmax(120px,1.05fr) minmax(0,1.6fr) 74px 100px 112px 30px;gap:8px;align-items:center;padding:0 10px}
+.items.recv .it-h,.items.recv .it-r{grid-template-columns:26px 32px minmax(110px,1fr) minmax(0,1.35fr) 66px 92px 76px 104px 30px}
 .it-h{height:36px;font-size:12px;color:var(--muted);font-weight:500;background:var(--surface-2);border-bottom:1px solid var(--line);border-radius:12px 12px 0 0}
 .it-h .r{text-align:right}
 .it-r{padding-top:5px;padding-bottom:5px;border-bottom:1px solid var(--line-2)}
@@ -399,10 +408,10 @@ button.st:hover{filter:brightness(.97)}
 .po-extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
 @media (max-width:760px){
   .it-h{display:none}
-  .it-r,.items.recv .it-r{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:"pn pn pn pn pn x" "nm nm nm nm nm nm" "q q p p a a";gap:6px 8px;padding:12px}
-  .items.recv .it-r{grid-template-areas:"pn pn pn pn pn x" "nm nm nm nm nm nm" "q q p p rc rc" "a a a a a a"}
+  .it-r,.items.recv .it-r{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:"ph pn pn pn pn x" "nm nm nm nm nm nm" "q q p p a a";gap:6px 8px;padding:12px}
+  .items.recv .it-r{grid-template-areas:"ph pn pn pn pn x" "nm nm nm nm nm nm" "q q p p rc rc" "a a a a a a"}
   .it-r .n{display:none}
-  .c-pn{grid-area:pn}.c-nm{grid-area:nm}.c-q{grid-area:q}.c-p{grid-area:p}.c-rc{grid-area:rc}.c-a{grid-area:a;align-self:end;padding-bottom:8px}.c-x{grid-area:x;justify-self:end}
+  .c-ph{grid-area:ph;align-self:end;margin-bottom:1px}.c-pn{grid-area:pn}.c-nm{grid-area:nm}.c-q{grid-area:q}.c-p{grid-area:p}.c-rc{grid-area:rc}.c-a{grid-area:a;align-self:end;padding-bottom:8px}.c-x{grid-area:x;justify-self:end}
   .cl::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted);margin:0 0 2px 2px}
   .it-r input{border-color:var(--line);background:var(--surface)}
   .it-d{grid-column:1/-1;margin:0}
@@ -584,6 +593,7 @@ const ICON={
  send:'<path d="m21 3-7.5 18-3.5-7.5L2.5 10z"/><path d="M21 3 10 13.5"/>',
  pdf:'<path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/>',
  copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+ camera:'<path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.4" r="3.4"/>',
  wechat:'<path d="M9.6 4.2C5.4 4.2 2 7 2 10.4c0 1.9 1.1 3.6 2.8 4.8L4.2 17.6l2.8-1.4c.8.2 1.6.3 2.5.3"/><path d="M15.6 9.2c-3.5 0-6.4 2.4-6.4 5.4s2.9 5.4 6.4 5.4c.7 0 1.4-.1 2-.3l2.4 1.2-.6-2.1c1.6-1 2.6-2.5 2.6-4.2 0-3-2.9-5.4-6.4-5.4z"/><path d="M7 9h.01M11.6 9h.01M13.6 14h.01M17.6 14h.01" stroke-width="2.6"/>',
  wa:'<path d="M20.5 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.5-4.9A8.5 8.5 0 1 1 20.5 11.5z"/>',
  alert:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
@@ -974,6 +984,7 @@ function render(full){
   const body=$('#vbody');
   if(body){const ae=document.activeElement,keep=ae&&ae.id&&body.contains(ae)?ae.id:null;let ss=null;try{if(keep&&ae.selectionStart!=null)ss=[ae.selectionStart,ae.selectionEnd];}catch(x){}body.innerHTML=v.body();if(keep){const e=document.getElementById(keep);if(e){e.focus({preventScroll:true});if(ss)try{e.setSelectionRange(ss[0],ss[1]);}catch(x){}}}}
   if(v.after)v.after();
+  fillThumbs(view);
   renderChrome();
 }
 function badges(){
@@ -1240,7 +1251,7 @@ V.po={frame:()=>`
   <div class="ph"><div><h2 class="ph-t">Purchase orders</h2><p class="ph-s" id="pSub"></p></div>
   <div class="ph-a"><button class="btn" data-act="tab" data-tab="items">${svg('list')}All items</button><div class="seg2"><button data-act="setUI" data-k="pgroup" data-v="list" aria-pressed="${UI.pgroup!=='vendor'}" data-full="1">List</button><button data-act="setUI" data-k="pgroup" data-v="vendor" aria-pressed="${UI.pgroup==='vendor'}" data-full="1">By vendor</button></div><button class="btn primary w" data-act="newPO">${svg('plus')}New PO</button></div></div>
   <div class="toolbar">${sbox('pq','Search PO no, vendor or part no')}</div><div id="vbody"></div>`,
-  after(){const o=list('pos').filter(isOpenPO);const s=$('#pSub');if(s)s.textContent=`${o.length} open · ${rs(sum(o,poPKR))} · ${list('pos').filter(p=>p.status!=='Cancelled'&&poDue(p)>0.005).length} with money due`;},
+  after(){list('pos').filter(p=>p.status==='Draft').forEach(p=>loadImgs((p.items||[]).map(i=>i.productId)));const o=list('pos').filter(isOpenPO);const s=$('#pSub');if(s)s.textContent=`${o.length} open · ${rs(sum(o,poPKR))} · ${list('pos').filter(p=>p.status!=='Cancelled'&&poDue(p)>0.005).length} with money due`;},
   body(){
     const q=UI.pq.toLowerCase();
     const base=list('pos').filter(p=>!q||[p.no,vName(p.vendorId),p.note,...(p.items||[]).map(i=>(i.partNo||'')+' '+(i.name||''))].join(' ').toLowerCase().includes(q));
@@ -1412,7 +1423,7 @@ V.products={frame:()=>`
     let lastCat=null;
     return `<div class="tabs">${tab('icat','','All',base.length)}${C.map(c=>tab('icat',c.id,c.name,base.filter(p=>inCat(p,c.id)).length)).join('')}${base.some(p=>inCat(p,'__none'))?tab('icat','__none','Uncategorised',base.filter(p=>inCat(p,'__none')).length):''}</div>
     ${rows.length?`<div class="dt" style="--cols:${PC}"><div class="dt-h"><span></span><span>Part</span><span>Category</span><span class="r">Last bought</span><span class="r">Landed</span><span class="r">Sell at</span><span class="r">Pipeline</span><span></span></div>${rows.map(p=>{const s=stx[p.id],l=s&&s.last;let gh='';if(!UI.icat&&!q&&catName(p.catId)!==lastCat){lastCat=catName(p.catId);gh=`<div class="dt-g"><b>${esc(lastCat)}</b><small>${base.filter(x=>catName(x.catId)===lastCat).length}</small></div>`;}
-      return gh+`<div class="dt-r" data-open="product:${p.id}"><span class="lead">${svg('items')}</span><div class="cm"><div class="t"><span class="mono">${esc(p.partNo||'—')}</span>${p.sample?EX:''}</div><div class="s">${esc(p.name||'')}</div></div><div class="hm ell">${esc(catName(p.catId))}</div><div class="hm r num">${l?`${money(l.price,l.currency)}<span class="sub2">${esc(vName(l.vendorId))}</span>`:'<span class="faint">—</span>'}</div><div class="hm r num">${l?rs(l.landedUnit):'<span class="faint">—</span>'}</div><div class="hm r num">${num(p.sellPrice)?`<b style="font-weight:600">${rs(p.sellPrice)}</b><span class="sub2">your price</span>`:l?`<b style="font-weight:600">${rs(sellPrice(l.landedUnit))}</b><span class="sub2">suggested</span>`:'<span class="faint">—</span>'}</div><div class="hm r num" style="font-size:12.5px">${s&&s.onOrder?`<span>${fmtQ(s.onOrder)} coming</span>`:''}${s&&s.demandQty?`<span class="sub2 warn-t">${fmtQ(s.demandQty)} to order</span>`:''}${!(s&&(s.onOrder||s.demandQty))?'<span class="faint">—</span>':''}</div><div class="r"><button class="btn xs w" data-act="prodDemand" data-id="${p.id}">${svg('plus')}Demand</button></div><div class="c-meta">${l?`<span>${money(l.price,l.currency)} · landed ${rs(l.landedUnit)} · sell ${rs(sellPrice(l.landedUnit))}</span>`:'<span>Not bought yet</span>'}${s&&s.onOrder?`<span>${fmtQ(s.onOrder)} coming</span>`:''}</div></div>`;}).join('')}</div>`:emptyBox(list('products').length?'No parts match':'No products yet','Products are added for you when you enter demands and POs.')}`;
+      return gh+`<div class="dt-r" data-open="product:${p.id}"><span class="lead${hasImg(p.id)?' lph':''}"${hasImg(p.id)?` data-thumb="${p.id}"`:''}>${thumbHTML(p.id)||svg('items')}</span><div class="cm"><div class="t"><span class="mono">${esc(p.partNo||'—')}</span>${p.sample?EX:''}</div><div class="s">${esc(p.name||'')}</div></div><div class="hm ell">${esc(catName(p.catId))}</div><div class="hm r num">${l?`${money(l.price,l.currency)}<span class="sub2">${esc(vName(l.vendorId))}</span>`:'<span class="faint">—</span>'}</div><div class="hm r num">${l?rs(l.landedUnit):'<span class="faint">—</span>'}</div><div class="hm r num">${num(p.sellPrice)?`<b style="font-weight:600">${rs(p.sellPrice)}</b><span class="sub2">your price</span>`:l?`<b style="font-weight:600">${rs(sellPrice(l.landedUnit))}</b><span class="sub2">suggested</span>`:'<span class="faint">—</span>'}</div><div class="hm r num" style="font-size:12.5px">${s&&s.onOrder?`<span>${fmtQ(s.onOrder)} coming</span>`:''}${s&&s.demandQty?`<span class="sub2 warn-t">${fmtQ(s.demandQty)} to order</span>`:''}${!(s&&(s.onOrder||s.demandQty))?'<span class="faint">—</span>':''}</div><div class="r"><button class="btn xs w" data-act="prodDemand" data-id="${p.id}">${svg('plus')}Demand</button></div><div class="c-meta">${l?`<span>${money(l.price,l.currency)} · landed ${rs(l.landedUnit)} · sell ${rs(sellPrice(l.landedUnit))}</span>`:'<span>Not bought yet</span>'}${s&&s.onOrder?`<span>${fmtQ(s.onOrder)} coming</span>`:''}</div></div>`;}).join('')}</div>`:emptyBox(list('products').length?'No parts match':'No products yet','Products are added for you when you enter demands and POs.')}`;
   }
 };
 
@@ -1573,9 +1584,13 @@ function poEditor(id,preset){
       onClose:()=>{if(timer)flush();else if(!saved&&p.items.length&&!p.vendorId)toast('PO was not saved because it had no vendor.','bad');},
       mount(r){
         const showRecv=()=>['Shipped','Received'].includes(p.status);
+        r.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(!b)return;e.preventDefault();const it=p.items.find(x=>x.id===b.dataset.ph);if(!it)return;
+          if(!it.productId){if(RO)return;if(!(it.partNo||'').trim()&&!(it.name||'').trim())return toast('Type the part number first','bad');const f=matchProduct(it.partNo)||(!(it.partNo||'').trim()?findProduct('',it.name):null);it.productId=f?f.id:put('products',{id:uid(),partNo:(it.partNo||'').trim(),name:it.name||'',catId:it.catId||null,unit:'pcs',vendorId:p.vendorId||null,created:today()}).id;touch();}
+          photoDrawer(it.productId);});
         const toOrderCount=()=>list('demands').filter(d=>isToOrder(d)&&(!p.vendorId||d.vendorId===p.vendorId)&&!p.items.some(i=>i.demandId===d.id)).length;
         const itRow=(it,i,rc)=>{const d=it.demandId&&get('demands',it.demandId);const short=rc&&it.recvQty!==''&&it.recvQty!=null&&num(it.recvQty)<num(it.qty);
-          return `<div class="it-r" data-iid="${it.id}"><span class="n">${i+1}</span>
+          const hi=hasImg(it.productId);
+          return `<div class="it-r" data-iid="${it.id}"><span class="n">${i+1}</span><button class="ph c-ph w${hi?' has':''}" type="button" data-ph="${it.id}"${hi?` data-thumb="${it.productId}"`:''} title="${hi?'Photo':'Add photo'}" aria-label="${hi?'Photo of':'Add photo for'} ${esc(it.partNo||'this part')}">${thumbHTML(it.productId)||svg('camera')}</button>
           <label class="cl c-pn" data-l="Part no"><input class="mono" data-f="partNo" value="${esc(it.partNo||'')}" spellcheck="false" aria-label="Part number"></label>
           <label class="cl c-nm" data-l="Description"><input data-f="name" value="${esc(it.name||'')}" aria-label="Description"></label>
           <label class="cl c-q" data-l="Qty"><input class="r" data-f="qty" inputmode="decimal" value="${esc(it.qty??'')}" aria-label="Quantity"></label>
@@ -1585,9 +1600,9 @@ function poEditor(id,preset){
           <button class="x c-x w" type="button" data-rm="${it.id}" aria-label="Remove line">${svg('x')}</button>
           ${d?`<span class="it-d">${esc(d.no)}${d.customer?' · for '+esc(d.customer):''}</span>`:''}</div>`;};
         const renderItems=focusSel=>{const rc=showRecv(),box=$('#po_items',r),n=toOrderCount();box.classList.toggle('recv',rc);
-          box.innerHTML=`<div class="it-h"><span>#</span><span>Part no</span><span>Description</span><span class="r">Qty</span><span class="r">Price ${esc(p.currency)}</span>${rc?'<span class="r">Received</span>':''}<span class="r">Amount</span><span></span></div>${p.items.map((it,i)=>itRow(it,i,rc)).join('')}
+          box.innerHTML=`<div class="it-h"><span>#</span><span></span><span>Part no</span><span>Description</span><span class="r">Qty</span><span class="r">Price ${esc(p.currency)}</span>${rc?'<span class="r">Received</span>':''}<span class="r">Amount</span><span></span></div>${p.items.map((it,i)=>itRow(it,i,rc)).join('')}
           <div class="it-new w">${svg('plus')}<div class="ta-host"><input class="in mono" id="po_new" placeholder="Add part: type part no, or paste many lines" autocomplete="off" spellcheck="false" aria-label="Add part"></div><button class="btn sm" id="po_fromD" type="button">From demand${n?` (${n})`:''}</button><button class="btn sm" id="po_paste" type="button">${svg('paste')}Paste</button>${rc&&p.status!=='Received'?`<button class="btn sm primary" id="po_rcvAll" type="button">${svg('check')}All received</button>`:''}</div>`;
-          bindNew();updSum();if(focusSel){const e=r.querySelector(focusSel);if(e){e.focus();try{e.select();}catch(x){}}}};
+          bindNew();updSum();fillThumbs(box);if(focusSel){const e=r.querySelector(focusSel);if(e){e.focus();try{e.select();}catch(x){}}}};
         const addProduct=pr=>{const ex2=p.items.find(i=>i.productId===pr.id);if(ex2){toast(`${pr.partNo} is already on line ${p.items.indexOf(ex2)+1}`);renderItems(`[data-iid="${ex2.id}"] [data-f="qty"]`);return;}
           const lp=lastPrice(pr.id,p.vendorId);const it={id:uid(),productId:pr.id,partNo:pr.partNo||'',name:pr.name||'',catId:pr.catId||null,qty:1,price:lp?conv(lp.price,lp.currency,p.currency):0};p.items.push(it);touch();renderItems(`[data-iid="${it.id}"] [data-f="qty"]`);};
         const addTyped=()=>{const t=val('po_new');if(!t)return;const pr=matchProduct(t);if(pr)return addProduct(pr);const it={id:uid(),productId:null,partNo:t,name:'',catId:null,qty:1,price:0};p.items.push(it);touch();renderItems(`[data-iid="${it.id}"] [data-f="name"]`);};
@@ -1683,8 +1698,9 @@ function poPNG(p){
   const W=900,PAD=36,TW=W-PAD*2;
   const F='Inter,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Segoe UI",Arial,sans-serif',M='"JetBrains Mono",Consolas,"Courier New",monospace';
   const nf=(n,d)=>num(n).toLocaleString('en-US',{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?4:d});
-  const cols=[{h:'#',w:34,al:'center'},{h:'Part No 型号',w:200},{h:'Description 品名',w:0},{h:'Qty 数量',w:84,al:'right'},{h:`Price 单价`,w:104,al:'right'},{h:`Amount 金额`,w:118,al:'right'}];
-  cols[2].w=TW-cols.reduce((a,c)=>a+c.w,0);
+  const imOf=it=>{const im=it.productId&&IMG[it.productId];return im&&im.el&&hasImg(it.productId)?im:null;},PH=items.some(imOf);
+  const cols=[{k:'n',h:'#',w:34,al:'center'},...(PH?[{k:'ph',h:'Photo 图片',w:100,al:'center'}]:[]),{k:'pn',h:'Part No 型号',w:PH?172:200},{k:'ds',h:'Description 品名',w:0},{k:'q',h:'Qty 数量',w:84,al:'right'},{k:'pr',h:`Price 单价`,w:104,al:'right'},{k:'am',h:`Amount 金额`,w:118,al:'right'}];
+  const CW=k=>(cols.find(c=>c.k===k)||{w:0}).w;cols.find(c=>c.k==='ds').w=TW-cols.reduce((a,c)=>a+c.w,0);
   const c=document.createElement('canvas'),x=c.getContext('2d');
   const wrap=(t,w,font)=>{x.font=font;const out=[];String(t||'').split('\n').forEach(par=>{let line='';const toks=par.match(/[　-鿿＀-￯]|[^\s　-鿿＀-￯]+\s*|\s+/g)||[''];toks.forEach(tk=>{const tryL=line+tk;if(x.measureText(tryL.trimEnd()).width<=w||!line){if(x.measureText(tk).width>w&&!line){let part='';[...tk].forEach(ch=>{if(x.measureText(part+ch).width>w){out.push(part);part=ch;}else part+=ch;});line=part;}else line=tryL;}else{out.push(line.trimEnd());line=tk.trimStart();}});out.push(line.trimEnd());});return out;};
   const fBody=`400 15px ${F}`,fBold=`600 15px ${F}`,fSmall=`400 13px ${F}`,fMono=`600 15px ${M}`;
@@ -1692,7 +1708,7 @@ function poPNG(p){
   const sup=[v.name,v.contact,v.wechat?'WeChat: '+v.wechat:'',v.phone?'Tel: '+v.phone:''].filter(Boolean);
   const meta=[['PO No 订单号',p.no],['Date 日期',longDate(p.date)],...(p.shipBy?[['Dispatch by 发货日期',longDate(p.shipBy)]]:[]),...(s.shipMark?[['Shipping mark 唛头',s.shipMark]]:[])];
   const deliver=packBy(p)?wrap(deliverNote(p).replace(/^Deliver to: /,''),TW-32,fBody):null;
-  const rows=items.map(it=>{const pn=wrap(it.partNo||'—',cols[1].w-16,fMono),ds=wrap(it.name||'',cols[2].w-16,fBody);return {it,pn,ds,h:Math.max(pn.length,ds.length,1)*21+18};});
+  const rows=items.map(it=>{const pn=wrap(it.partNo||'—',CW('pn')-16,fMono),ds=wrap(it.name||'',CW('ds')-16,fBody);return {it,pn,ds,h:Math.max(Math.max(pn.length,ds.length,1)*21+18,imOf(it)?100:0)};});
   const notes=[s.poNote,p.note].filter(Boolean).map(t=>wrap(t,TW-28,fSmall)).flat();
   const tot=[['Goods 货款',poGoods(p)],...(num(p.extra)?[['China charges 运费/杂费',num(p.extra)]]:[]),...(num(p.discount)?[['Discount 折扣',-num(p.discount)]]:[])];
   const H0=118,HI=Math.max(sup.length,meta.length)*24+58,HD=deliver?deliver.length*22+52:0,HT=40+sum(rows,r=>r.h),HS=tot.length*26+74,HN=notes.length?notes.length*19+44:0,HF=64;
@@ -1717,12 +1733,15 @@ function poPNG(p){
   y+=36;
   rows.forEach((r,i)=>{if(i%2){x.fillStyle='#F6F8F6';x.fillRect(PAD,y,TW,r.h);}x.fillStyle='#E4E8E5';x.fillRect(PAD,y+r.h-1,TW,1);
     let cx2=PAD;const base=y+27;
-    T(String(i+1),cx2+cols[0].w/2,base,fSmall,'#98A2B3','center');cx2+=cols[0].w;
-    r.pn.forEach((t,k)=>T(t,cx2+8,base+k*21,fMono,'#101828'));cx2+=cols[1].w;
-    r.ds.forEach((t,k)=>T(t,cx2+8,base+k*21,fBody,'#34403C'));cx2+=cols[2].w;
-    T(fmtQ(r.it.qty),cx2+cols[3].w-8,base,fBold,'#101828','right');cx2+=cols[3].w;
-    T(nf(r.it.price),cx2+cols[4].w-8,base,fBody,'#34403C','right');cx2+=cols[4].w;
-    T(nf(num(r.it.qty)*num(r.it.price),2),cx2+cols[5].w-8,base,fBold,'#101828','right');
+    cols.forEach(cl=>{const k=cl.k,w=cl.w;
+      if(k==='n')T(String(i+1),cx2+w/2,base,fSmall,'#98A2B3','center');
+      else if(k==='ph'){const im=imOf(r.it);if(im){const bw=w-14,bh=Math.min(r.h-14,86),sc=Math.min(bw/im.w,bh/im.h),dw=im.w*sc,dh=im.h*sc;try{x.drawImage(im.el,cx2+(w-dw)/2,y+(r.h-dh)/2,dw,dh);}catch(e){}}}
+      else if(k==='pn')r.pn.forEach((t,kk)=>T(t,cx2+8,base+kk*21,fMono,'#101828'));
+      else if(k==='ds')r.ds.forEach((t,kk)=>T(t,cx2+8,base+kk*21,fBody,'#34403C'));
+      else if(k==='q')T(fmtQ(r.it.qty),cx2+w-8,base,fBold,'#101828','right');
+      else if(k==='pr')T(nf(r.it.price),cx2+w-8,base,fBody,'#34403C','right');
+      else if(k==='am')T(nf(num(r.it.qty)*num(r.it.price),2),cx2+w-8,base,fBold,'#101828','right');
+      cx2+=w;});
     y+=r.h;});
   // totals
   const ys=y;tot.forEach(([k,n],i)=>{T(k,W-PAD-170,ys+26+i*26,fBody,'#66706C','right');T(nf(n,2),W-PAD,ys+26+i*26,fBody,'#101828','right');});
@@ -1738,10 +1757,11 @@ function poExcelOpts(p){
   const v=get('vendors',p.vendorId)||{},s=S.settings;
   return {sheet:p.no,no:p.no,title:'PURCHASE ORDER  采购订单',currency:p.currency,
     info:[['PO No 订单号',p.no],['Date 日期',longDate(p.date)],['Supplier 供应商',[v.name,v.contact].filter(Boolean).join(' · ')],['WeChat / Tel',[v.wechat,v.phone].filter(Boolean).join(' · ')],['Shipping mark 唛头',s.shipMark],['Dispatch by 发货日期',p.shipBy?longDate(p.shipBy):''],...(packBy(p)?[['Deliver to 送货到',deliverNote(p).replace(/^Deliver to: /,'')]]:[])],
-    items:(p.items||[]).map(it=>({partNo:it.partNo,name:it.name,qty:it.qty,price:it.price})),extra:p.extra,discount:p.discount,notes:[s.poNote,p.note]};
+    items:(p.items||[]).map(it=>({productId:it.productId,partNo:it.partNo,name:it.name,qty:it.qty,price:it.price})),extra:p.extra,discount:p.discount,notes:[s.poNote,p.note]};
 }
 function poExcel(p){if(!p)return;return runExcel(`${p.no} ${vName(p.vendorId)||''}.xlsx`,poExcelOpts(p));}
 async function poFile(p,as){
+  await loadImgs((p.items||[]).map(i=>i.productId));
   const base=cleanName(`${p.no} ${vName(p.vendorId)||''}`);
   if(as==='pdf'){const doc=poPDF(p);return doc?{name:base+'.pdf',data:doc.output('arraybuffer'),ext:'pdf'}:null;}
   if(as==='excel'){const buf=await excelBook(poExcelOpts(p));return {name:base+'.xlsx',data:buf,ext:'xlsx'};}
@@ -1754,9 +1774,9 @@ async function sendPOWeChat(pid){
   const v=get('vendors',p.vendorId)||{},as=v.sendAs||'image',who=v.wechatName||v.name||'the supplier';
   const markSent=()=>{const c=get('pos',pid);if(c&&c.status==='Draft'){const n=cp(c);n.status='Sent';savePO(n);return true;}return false;};
   const undo=()=>{const d=get('pos',pid);if(d&&d.status==='Sent'){const n=cp(d);n.status='Draft';savePO(n);}};
-  let f=WX_READY&&WX_READY.pid===pid&&WX_READY.as===as&&WX_READY.sig===JSON.stringify(p.items)+p.vendorId?WX_READY.f:null;
+  let f=WX_READY&&WX_READY.pid===pid&&WX_READY.as===as&&WX_READY.sig===JSON.stringify(p.items)+p.vendorId+(p.items||[]).map(i=>((get('products',i.productId)||{}).img||{}).v).join()?WX_READY.f:null;
   if(!f){try{if(as==='excel')toast('Making the Excel file…');f=await poFile(p,as);}catch(e){console.warn(e);return toast(as==='excel'?'Could not make the Excel file. Check the internet once, then try again.':'Could not make the file.','bad');}
-    if(!f)return;WX_READY={pid,as,sig:JSON.stringify(p.items)+p.vendorId,f};}
+    if(!f)return;WX_READY={pid,as,sig:JSON.stringify(p.items)+p.vendorId+(p.items||[]).map(i=>((get('products',i.productId)||{}).img||{}).v).join(),f};}
   if(isPhoneUA()){
     const res=await tryShare(f.name,f.data);
     if(res==='shared'){const m=markSent();toast(m?`${p.no} sent · marked as Sent`:`${p.no} shared`,m?{action:{label:'Undo',fn:undo}}:undefined);return;}
@@ -1769,6 +1789,78 @@ async function sendPOWeChat(pid){
   }
   saveFile(f.name,f.data);markSent();
   toast(`${p.no} saved. Drag the file into ${who}'s WeChat chat (or attach it).`,{ms:12000,action:{label:'Undo sent',fn:undo}});
+}
+
+/* ---------- product photos ----------
+   One JPEG per product (max 1000px), kept in its own cloud record dpo__img__<productId> so the
+   product list never grows past the 1MB record limit. The product carries img:{v,w,h} as a marker. */
+const IMG={},IMG_WAIT={};
+const imgRef=id=>appsCol().doc('dpo__img__'+id);
+const hasImg=pid=>{const p=pid&&get('products',pid);return !!(p&&p.img&&p.img.v);};
+const thumbHTML=pid=>{const im=IMG[pid],p=pid&&get('products',pid);return im&&p&&p.img&&im.v===p.img.v?`<img src="${im.thumb}" alt="">`:'';};
+function loadImg(pid){
+  const p=pid&&get('products',pid);if(!p||!p.img||!p.img.v)return Promise.resolve(null);
+  const c=IMG[pid];if(c&&c.v===p.img.v)return Promise.resolve(c);
+  const key=pid+':'+p.img.v;if(IMG_WAIT[key])return IMG_WAIT[key];
+  return IMG_WAIT[key]=(async()=>{
+    let st=null;
+    try{const d=await imgRef(pid).get({source:'cache'});const s=d.exists&&(d.data()||{}).state;if(s&&s.src&&s.v===p.img.v)st=s;}catch(e){}
+    if(!st)try{const d=await imgRef(pid).get();const s=d.exists&&(d.data()||{}).state;if(s&&s.src)st=s;}catch(e){}
+    if(!st)try{const s=JSON.parse(localStorage.getItem('dpo:img:'+pid)||'null');if(s&&s.src)st=s;}catch(e){}
+    delete IMG_WAIT[key];if(!st)return null;
+    const el=new Image();el.src=st.src;try{await el.decode();}catch(e){}
+    const w=st.w||el.naturalWidth||1,h=st.h||el.naturalHeight||1,T=160,k=Math.min(1,T/Math.max(w,h));
+    let thumb=st.src;try{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(el,0,0,c.width,c.height);thumb=c.toDataURL('image/jpeg',.78);}catch(e){}
+    return IMG[pid]={v:p.img.v,src:st.src,w,h,el,thumb};
+  })();
+}
+const loadImgs=ids=>Promise.all([...new Set((ids||[]).filter(Boolean))].map(id=>loadImg(id).catch(()=>null)));
+async function readPhoto(file){
+  if(!file)throw new Error('no file');
+  const url=URL.createObjectURL(file);
+  try{const el=new Image();el.src=url;await el.decode();
+    const M=1000,k=Math.min(1,M/Math.max(el.naturalWidth,el.naturalHeight)),w=Math.max(1,Math.round(el.naturalWidth*k)),h=Math.max(1,Math.round(el.naturalHeight*k));
+    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(el,0,0,w,h);
+    let q=.82,src=c.toDataURL('image/jpeg',q);while(src.length>380000&&q>.35){q-=.12;src=c.toDataURL('image/jpeg',q);}
+    return {src,w,h};
+  }finally{URL.revokeObjectURL(url);}
+}
+async function setProductPhoto(pid,img){
+  const p=get('products',pid);if(!p)return false;
+  const v=Date.now(),st=img?{src:img.src,w:img.w,h:img.h,v}:{src:null,v};
+  try{imgRef(pid).set({state:st,ts:v}).catch(e=>{console.warn(e);toast('The photo could not be saved to the cloud. Check the internet, then add it again.','bad');});}
+  catch(e){try{if(img)localStorage.setItem('dpo:img:'+pid,JSON.stringify(st));else localStorage.removeItem('dpo:img:'+pid);}catch(x){toast('No room to keep this photo on this device','bad');return false;}}
+  put('products',{...cp(p),img:img?{v,w:img.w,h:img.h}:null});
+  delete IMG[pid];if(img)await loadImg(pid);
+  return true;
+}
+const THUMB_IO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;THUMB_IO.unobserve(en.target);showThumb(en.target);}),{rootMargin:'300px'}):null;
+function showThumb(e){loadImg(e.dataset.thumb).then(im=>{if(im&&e.isConnected){e.innerHTML=`<img src="${im.thumb}" alt="">`;e.classList.add('has');}});}
+function fillThumbs(root){$$('[data-thumb]',root||document).forEach(e=>{if(e.querySelector('img'))return;if(THUMB_IO)THUMB_IO.observe(e);else showThumb(e);});}
+function photoDrawer(pid,onDone){
+  if(!get('products',pid))return;let busy=false;
+  const take=async file=>{if(busy||RO)return;if(file&&file.type&&!/^image\//.test(file.type))return toast('That is not a photo. Choose a JPG or PNG.','bad');busy=true;
+    try{toast('Saving photo…');const img=await readPhoto(file);await setProductPhoto(pid,img);toast('Photo saved');if(onDone)onDone();paint();}
+    catch(e){console.warn(e);toast("That file couldn't be read as a photo. Try a JPG or PNG.",'bad');}finally{busy=false;}};
+  const onPaste=e=>{const it=[...((e.clipboardData||{}).items||[])].find(x=>x.kind==='file'&&/^image\//.test(x.type));if(!it)return;e.preventDefault();take(it.getAsFile());};
+  openDrawer(()=>{const p=get('products',pid)||{},has=hasImg(pid);
+    return {kind:'modal',title:`Photo · <span class="mono">${esc(p.partNo||p.name||'')}</span>`,sub:esc(p.name||''),
+    body:`<div class="phbox${has?' has':''}" id="ph_box" tabindex="0" role="button" aria-label="${has?'Change photo':'Add photo'}">${has?`<span data-thumb="${pid}" class="phbig">${IMG[pid]&&IMG[pid].v===p.img.v?`<img src="${IMG[pid].src}" alt="">`:''}</span>`:`${svg('camera')}<b>Add a photo of this part</b><span>${isPhoneUA()?'Tap to take a photo or choose one from your gallery':'Click to choose a file, drag a photo here, or copy a photo and press Ctrl+V'}</span>`}</div>
+      <input type="file" id="ph_file" accept="image/*" hidden><p class="hint" style="margin:10px 0 0">This photo goes into the Excel PO, price request, PO picture and PDF you send to suppliers.</p>`,
+    foot:`${has&&!RO?`<button class="btn danger w" id="ph_rm">${svg('trash')}Remove</button>`:''}<span class="sp"></span><button class="btn" data-act="back">Close</button>${RO?'':`<button class="btn primary" id="ph_pick" data-primary>${svg('camera')}${has?'Change photo':'Choose photo'}</button>`}`,
+    onClose:()=>{document.removeEventListener('paste',onPaste);if(onDone)onDone();},
+    mount(r){
+      document.removeEventListener('paste',onPaste);if(!RO)document.addEventListener('paste',onPaste);
+      const big=$('.phbig',r);if(big&&!big.querySelector('img'))loadImg(pid).then(im=>{if(im&&big.isConnected)big.innerHTML=`<img src="${im.src}" alt="">`;});
+      const f=$('#ph_file',r),box=$('#ph_box',r),pick=()=>{if(!RO)f.click();};
+      f.onchange=()=>{const x=f.files&&f.files[0];f.value='';if(x)take(x);};
+      box.onclick=pick;box.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick();}};
+      const pb=$('#ph_pick',r);if(pb)pb.onclick=pick;
+      box.addEventListener('dragover',e=>{e.preventDefault();box.classList.add('drag');});
+      box.addEventListener('dragleave',()=>box.classList.remove('drag'));
+      box.addEventListener('drop',e=>{e.preventDefault();box.classList.remove('drag');const x=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(x)take(x);});
+      const rm=$('#ph_rm',r);if(rm)rm.onclick=()=>confirmBox('Remove this photo?','Remove',async()=>{await setProductPhoto(pid,null);toast('Photo removed');paint();},true);
+    }};});
 }
 
 /* ---------- payment ---------- */
@@ -2105,16 +2197,17 @@ function productDrawer(id,preset,cb){
   openDrawer(()=>{const sx=ex?productStats()[p.id]:null,ds=ex?list('demands').filter(d=>d.productId===p.id).sort(byDateDesc).slice(0,8):[];
     return {title:ex?`<span class="mono">${esc(p.partNo||p.name)}</span>`:'New product',sub:ex?esc(p.name||catName(p.catId)):'',
     body:`${sx&&sx.last?`<div class="info-row" style="margin-bottom:18px"><span>Last <b>${money(sx.last.price,sx.last.currency)}</b> · ${esc(vName(sx.last.vendorId))}</span><span>Landed <b>${rs(sx.last.landedUnit)}</b></span><span>Sell at <b>${rs(sellPrice(sx.last.landedUnit))}</b></span><span>Bought <b>${fmtQ(sx.ordered)}</b></span>${sx.onOrder?`<span>Coming <b>${fmtQ(sx.onOrder)}</b></span>`:''}</div>`:''}
+    ${ex?`<div class="prph"><button class="ph big${hasImg(p.id)?' has':''}" type="button" id="pr_ph"${hasImg(p.id)?` data-thumb="${p.id}"`:''} aria-label="Photo">${thumbHTML(p.id)||svg('camera')}</button><div><b>${hasImg(p.id)?'Photo':'No photo yet'}</b><span class="sub2">Goes into the Excel PO, price request, PO picture and PDF for suppliers</span>${RO?'':`<button class="lnk" id="pr_ph2" type="button">${hasImg(p.id)?'Change or remove':'Add photo'}</button>`}</div></div>`:''}
     <div class="form">${F.text('pr_part','Part no',p.partNo,(ex?'':'autofocus ')+'spellcheck="false"')}${F.text('pr_name','Description',p.name)}${F.sel('pr_cat','Category',catOpts(p.catId))}${F.sel('pr_unit','Unit',opts(UNITS,p.unit))}${F.sel('pr_vendor','Usual vendor',vendorOpts(p.vendorId,'None'))}${F.num('pr_sell','Your selling price (Rs)',p.sellPrice||'')}${F.area('pr_note','Note (compatible models, specs)',p.note)}</div>
     ${sx&&sx.hist.length?`<div class="dw-sec"><h4>Price history</h4><div class="scroll"><table class="tbl"><thead><tr><th>Date</th><th>PO · vendor</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Landed</th></tr></thead><tbody>${sx.hist.map(h=>`<tr class="click" data-open="po:${h.poId}"><td>${fdate(h.date)}</td><td><span class="mono">${esc(h.poNo)}</span> · ${esc(vName(h.vendorId))}</td><td class="r">${fmtQ(h.qty)}</td><td class="r">${money(h.price,h.currency)}</td><td class="r">${rs(h.landedUnit)}</td></tr>`).join('')}</tbody></table></div></div>`:''}
     ${ds.length?`<div class="dw-sec"><h4>Demands</h4><table class="tbl">${ds.map(d=>`<tr class="click" data-open="demand:${d.id}"><td><span class="mono">${esc(d.no)}</span> · ${fdate(d.date)}<span class="sub2">${esc(d.customer||'')}</span></td><td class="r">${fmtQ(d.qty)}</td><td class="r">${st(d.status)}</td></tr>`).join('')}</table></div>`:''}`,
     foot:`${ex?`<button class="btn danger w" id="pr_del">${svg('trash')}</button><button class="btn w" id="pr_dem">${svg('plus')}Demand</button>`:''}<span class="sp"></span><button class="btn" data-act="back">Cancel</button><button class="btn primary w" id="pr_save" data-primary>Save product</button>`,
-    mount(r){hookNew('pr_cat','cat');hookNew('pr_vendor','vendor');
+    mount(r){hookNew('pr_cat','cat');hookNew('pr_vendor','vendor');fillThumbs(r);{const o1=$('#pr_ph',r),o2=$('#pr_ph2',r);if(o1)o1.onclick=()=>photoDrawer(p.id);if(o2)o2.onclick=()=>photoDrawer(p.id);}
       const dm=$('#pr_dem',r);if(dm)dm.onclick=()=>quickDemandModal(p.id);
       const del=$('#pr_del',r);if(del)del.onclick=()=>{const used=list('pos').some(q=>(q.items||[]).some(i=>i.productId===p.id))||list('demands').some(d=>d.productId===p.id);if(used)return toast('This part is used in demands or POs, so it cannot be deleted. Rename it instead.','bad');confirmBox(`Delete <b>${esc(p.partNo||p.name)}</b>?`,'Delete',()=>{remove('products',p.id);back();toast('Product deleted');},true);};
       $('#pr_save',r).onclick=()=>{const partNo=val('pr_part'),name=val('pr_name');if(!partNo&&!name)return fieldErr('pr_part','Enter a part number or description');
         const dup=matchProduct(partNo);if(dup&&dup.id!==p.id&&partNo)return fieldErr('pr_part',`${dup.partNo} already exists`);
-        Object.assign(p,{partNo,name,catId:val('pr_cat')||null,unit:val('pr_unit'),vendorId:val('pr_vendor')||null,note:val('pr_note'),sellPrice:num(val('pr_sell'))||null});put('products',p);back();toast('Product saved');if(cb)cb(p.id);};}};});
+        Object.assign(p,{partNo,name,catId:val('pr_cat')||null,unit:val('pr_unit'),vendorId:val('pr_vendor')||null,note:val('pr_note'),sellPrice:num(val('pr_sell'))||null,img:(get('products',p.id)||{}).img||null});put('products',p);back();toast('Product saved');if(cb)cb(p.id);};}};});
 }
 function vendorDrawer(id,preset,cb){
   const ex=id?get('vendors',id):null;
@@ -2235,9 +2328,11 @@ function poPDF(p){
   const box=(x,title,lines)=>{doc.setDrawColor(228,231,236);doc.setFillColor(248,249,251);doc.roundedRect(x,40,88,30,2,2,'FD');doc.setTextColor(102,112,133);doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.text(title,x+5,46);doc.setTextColor(16,24,40);doc.setFontSize(10.5);doc.text(lines[0]||'',x+5,52.5);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(52,64,84);lines.slice(1).forEach((l,i)=>doc.text(l,x+5,58+i*4.6));};
   box(14,'SUPPLIER',[v.name||'',[v.contact,v.city].filter(Boolean).join(', '),v.wechat?'WeChat: '+v.wechat:'',v.phone?'Tel: '+v.phone:''].filter((l,i)=>i===0||l));
   box(108,'SHIPPING',[s.shipMark?'Mark: '+s.shipMark:'Shipping mark not set',p.shipBy?'Dispatch by: '+longDate(p.shipBy):'',packBy(p)?'Deliver to: '+vName(p.packWith):'Currency: '+p.currency,(p.items||[]).length+' lines · '+fmtQ(sum(p.items||[],i=>num(i.qty)))+' pcs'].filter((l,i)=>i===0||l));
-  doc.autoTable({startY:77,head:[['#','Part no','Description','Qty','Unit price','Amount']],body:(p.items||[]).map((it,i)=>[i+1,it.partNo||'',it.name||'',fmtQ(it.qty),moneyCode(it.price,p.currency),moneyCode(num(it.qty)*num(it.price),p.currency)]),
+  const pim=it=>{const im=it&&it.productId&&IMG[it.productId];return im&&hasImg(it.productId)?im:null;},PPH=(p.items||[]).some(pim);
+  doc.autoTable({startY:77,head:[['#',...(PPH?['Photo']:[]),'Part no','Description','Qty','Unit price','Amount']],body:(p.items||[]).map((it,i)=>[i+1,...(PPH?['']:[]),it.partNo||'',it.name||'',fmtQ(it.qty),moneyCode(it.price,p.currency),moneyCode(num(it.qty)*num(it.price),p.currency)]),
+    ...(PPH?{didDrawCell:d=>{if(d.section!=='body'||d.column.index!==1)return;const im=pim((p.items||[])[d.row.index]);if(!im)return;const bw=d.cell.width-3,bh=d.cell.height-3,sc=Math.min(bw/im.w,bh/im.h),w=im.w*sc,hh=im.h*sc;try{doc.addImage(im.src,'JPEG',d.cell.x+(d.cell.width-w)/2,d.cell.y+(d.cell.height-hh)/2,w,hh);}catch(e){}}}:{}),
     theme:'plain',styles:{fontSize:9,cellPadding:{top:2.6,bottom:2.6,left:2.4,right:2.4},textColor:[16,24,40],lineColor:[238,240,243],lineWidth:{bottom:.2}},headStyles:{fillColor:[248,249,251],textColor:[102,112,133],fontStyle:'bold',fontSize:8,lineWidth:{bottom:.3},lineColor:[228,231,236]},
-    columnStyles:{0:{cellWidth:9,halign:'center',textColor:[152,162,179]},1:{cellWidth:42,font:'courier',fontStyle:'bold'},3:{cellWidth:16,halign:'right'},4:{cellWidth:28,halign:'right'},5:{cellWidth:32,halign:'right',fontStyle:'bold'}},margin:{left:14,right:14}});
+    columnStyles:PPH?{0:{cellWidth:8,halign:'center',textColor:[152,162,179]},1:{cellWidth:21,minCellHeight:19},2:{cellWidth:36,font:'courier',fontStyle:'bold'},4:{cellWidth:15,halign:'right'},5:{cellWidth:26,halign:'right'},6:{cellWidth:30,halign:'right',fontStyle:'bold'}}:{0:{cellWidth:9,halign:'center',textColor:[152,162,179]},1:{cellWidth:42,font:'courier',fontStyle:'bold'},3:{cellWidth:16,halign:'right'},4:{cellWidth:28,halign:'right'},5:{cellWidth:32,halign:'right',fontStyle:'bold'}},margin:{left:14,right:14}});
   let y=doc.lastAutoTable.finalY+8;if(y>235){doc.addPage();y=20;}
   const tl=[['Goods',moneyCode(poGoods(p),p.currency)]];if(num(p.extra))tl.push(['China courier / charges',moneyCode(p.extra,p.currency)]);if(num(p.discount))tl.push(['Discount','-'+moneyCode(p.discount,p.currency)]);
   doc.setFontSize(9.5);tl.forEach(([k,vv])=>{doc.setTextColor(102,112,133);doc.text(k,132,y);doc.setTextColor(16,24,40);doc.text(vv,W-14,y,{align:'right'});y+=5.6;});
@@ -2265,41 +2360,48 @@ function loadExcel(){
 async function excelBook(o){
   const X=await loadExcel(),s=S.settings,wb=new X.Workbook();
   wb.creator=s.shop||'Shakeel Electronics';wb.created=new Date();
+  await loadImgs(o.items.map(it=>it.productId));
+  const imOf=it=>{const im=it.productId&&IMG[it.productId];return im&&hasImg(it.productId)?im:null;},PH=o.items.some(imOf);
   const ws=wb.addWorksheet(o.sheet.slice(0,31),{pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.4,right:.4,top:.5,bottom:.5,header:.2,footer:.2}}});
-  const GREEN='FF0E4F44',GOLD='FFB08A3E',YEL='FFFFF4CC',PALE='FFE6F0EC',LINE='FFD5DBD6',cur=o.currency||'RMB';
-  ws.columns=[{width:6},{width:24},{width:34},{width:10},{width:16},{width:17},{width:34}];
+  const GREEN='FF0E4F44',YEL='FFFFF4CC',PALE='FFE6F0EC',LINE='FFD5DBD6',cur=o.currency||'RMB';
+  const K=['no',...(PH?['ph']:[]),'pn','ds','q','pr','am','rm'],L=k=>String.fromCharCode(65+K.indexOf(k)),CI=k=>K.indexOf(k)+1,Z=String.fromCharCode(64+K.length);
+  const WD={no:6,ph:16,pn:24,ds:34,q:10,pr:16,am:17,rm:34};
+  ws.columns=K.map(k=>({width:WD[k]}));
   const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
   const box={top:{style:'thin',color:{argb:LINE}},left:{style:'thin',color:{argb:LINE}},bottom:{style:'thin',color:{argb:LINE}},right:{style:'thin',color:{argb:LINE}}};
-  ws.mergeCells('A1:G1');const t=ws.getCell('A1');t.value=o.title;t.font={bold:true,size:17,color:{argb:'FFFFFFFF'}};t.fill=fill(GREEN);t.alignment={vertical:'middle',indent:1};ws.getRow(1).height=32;
-  ws.mergeCells('A2:G2');const t2=ws.getCell('A2');t2.value=[s.shop,s.city,s.phone].filter(Boolean).join('  ·  ');t2.font={size:10,color:{argb:'FFE7CD85'}};t2.fill=fill(GREEN);t2.alignment={vertical:'middle',indent:1};ws.getRow(2).height=20;
+  ws.mergeCells(`A1:${Z}1`);const t=ws.getCell('A1');t.value=o.title;t.font={bold:true,size:17,color:{argb:'FFFFFFFF'}};t.fill=fill(GREEN);t.alignment={vertical:'middle',indent:1};ws.getRow(1).height=32;
+  ws.mergeCells(`A2:${Z}2`);const t2=ws.getCell('A2');t2.value=[s.shop,s.city,s.phone].filter(Boolean).join('  ·  ');t2.font={size:10,color:{argb:'FFE7CD85'}};t2.fill=fill(GREEN);t2.alignment={vertical:'middle',indent:1};ws.getRow(2).height=20;
   let r=4;
   o.info.filter(x=>x[1]!=null&&x[1]!=='').forEach(([k,v])=>{ws.mergeCells(`A${r}:B${r}`);ws.mergeCells(`C${r}:D${r}`);const a=ws.getCell(`A${r}`),b=ws.getCell(`C${r}`);a.value=k;a.font={bold:true,size:10,color:{argb:'FF5B6B66'}};b.value=v;b.font={bold:true,size:11};r++;});
   r++;
-  const head=['No.','Part No 型号','Description 描述','Qty 数量',`Unit Price 单价 (${cur})`,`Amount 金额 (${cur})`,'Supplier remarks 备注 (stock 库存 / dispatch date 发货时间)'];
-  const hr=ws.getRow(r);head.forEach((v,i)=>{const c=hr.getCell(i+1);c.value=v;c.font={bold:true,color:{argb:'FFFFFFFF'},size:10};c.fill=fill(GREEN);c.alignment={vertical:'middle',horizontal:i>=3&&i<=5?'right':'left',wrapText:true};c.border=box;});
+  const HEAD={no:'No.',ph:'Photo 图片',pn:'Part No 型号',ds:'Description 描述',q:'Qty 数量',pr:`Unit Price 单价 (${cur})`,am:`Amount 金额 (${cur})`,rm:'Supplier remarks 备注 (stock 库存 / dispatch date 发货时间)'};
+  const hr=ws.getRow(r);K.forEach((k,i)=>{const c=hr.getCell(i+1);c.value=HEAD[k];c.font={bold:true,color:{argb:'FFFFFFFF'},size:10};c.fill=fill(GREEN);c.alignment={vertical:'middle',horizontal:['q','pr','am'].includes(k)?'right':k==='ph'?'center':'left',wrapText:true};c.border=box;});
   hr.height=34;const headRow=r;r++;
   const first=r;
+  const colPx=WD.ph*7+5,rowPt=80,rowPx=rowPt*96/72;
   o.items.forEach((it,i)=>{
     const row=ws.getRow(r),qty=num(it.qty),price=it.price===''||it.price==null?null:num(it.price);
-    row.getCell(1).value=i+1;row.getCell(2).value=it.partNo||'';row.getCell(3).value=it.name||'';row.getCell(4).value=qty;
-    row.getCell(5).value=price;row.getCell(6).value={formula:`IF(E${r}="","",D${r}*E${r})`,result:price==null?'':r2(qty*price)};row.getCell(7).value=it.remark||'';
-    row.getCell(2).font={name:'Consolas',bold:true};row.getCell(1).alignment={horizontal:'center'};
-    row.getCell(4).numFmt='#,##0';row.getCell(5).numFmt='#,##0.00';row.getCell(6).numFmt='#,##0.00';
-    for(let c=1;c<=7;c++){const cell=row.getCell(c);cell.border=box;if(c===5||c===7)cell.fill=fill(YEL);if(!cell.alignment)cell.alignment={vertical:'middle'};}
-    row.getCell(3).alignment={vertical:'middle',wrapText:true};row.getCell(7).alignment={vertical:'middle',wrapText:true};
+    const V={no:i+1,ph:null,pn:it.partNo||'',ds:it.name||'',q:qty,pr:price,am:{formula:`IF(${L('pr')}${r}="","",${L('q')}${r}*${L('pr')}${r})`,result:price==null?'':r2(qty*price)},rm:it.remark||''};
+    K.forEach(k=>{row.getCell(CI(k)).value=V[k];});
+    row.getCell(CI('pn')).font={name:'Consolas',bold:true};row.getCell(CI('no')).alignment={horizontal:'center',vertical:'middle'};
+    row.getCell(CI('q')).numFmt='#,##0';row.getCell(CI('pr')).numFmt='#,##0.00';row.getCell(CI('am')).numFmt='#,##0.00';
+    K.forEach(k=>{const cell=row.getCell(CI(k));cell.border=box;if(k==='pr'||k==='rm')cell.fill=fill(YEL);if(!cell.alignment)cell.alignment={vertical:'middle'};});
+    row.getCell(CI('ds')).alignment={vertical:'middle',wrapText:true};row.getCell(CI('rm')).alignment={vertical:'middle',wrapText:true};
+    const im=PH&&imOf(it);
+    if(im){row.height=rowPt;const id=wb.addImage({base64:im.src,extension:'jpeg'}),bw=colPx-12,bh=rowPx-12,sc=Math.min(bw/im.w,bh/im.h),w=Math.round(im.w*sc),h=Math.round(im.h*sc);
+      ws.addImage(id,{tl:{nativeCol:CI('ph')-1,nativeColOff:Math.round((colPx-w)/2*9525),nativeRow:r-1,nativeRowOff:Math.round((rowPx-h)/2*9525)},ext:{width:w,height:h},editAs:'oneCell'});}
     r++;});
   const last=r-1;
-  const tot=[];
-  const line=(label,valOrFormula,bold)=>{ws.mergeCells(`D${r}:E${r}`);const a=ws.getCell(`D${r}`),b=ws.getCell(`F${r}`);a.value=label;a.alignment={horizontal:'right'};a.font={bold:!!bold,size:bold?12:10};b.value=valOrFormula;b.numFmt='#,##0.00';b.font={bold:!!bold,size:bold?12:10};b.border=box;if(bold){a.fill=fill(PALE);b.fill=fill(PALE);}tot.push(r);r++;};
-  const goods=sum(o.items,it=>num(it.qty)*num(it.price||0));
-  line('Goods 货款',{formula:`SUM(F${first}:F${last})`,result:r2(goods)});
+  const line=(label,valOrFormula,bold)=>{ws.mergeCells(`${L('q')}${r}:${L('pr')}${r}`);const a=ws.getCell(`${L('q')}${r}`),b=ws.getCell(`${L('am')}${r}`);a.value=label;a.alignment={horizontal:'right'};a.font={bold:!!bold,size:bold?12:10};b.value=valOrFormula;b.numFmt='#,##0.00';b.font={bold:!!bold,size:bold?12:10};b.border=box;if(bold){a.fill=fill(PALE);b.fill=fill(PALE);}r++;};
+  const goods=sum(o.items,it=>num(it.qty)*num(it.price||0)),AM=L('am');
+  line('Goods 货款',{formula:`SUM(${AM}${first}:${AM}${last})`,result:r2(goods)});
   const gRow=r-1;let extraRows=[];
   if(num(o.extra)){line('China courier / charges 国内运费',num(o.extra));extraRows.push(r-1);}
   if(num(o.discount)){line('Discount 折扣',-num(o.discount));extraRows.push(r-1);}
-  line(`TOTAL 合计 (${cur})`,{formula:[`F${gRow}`,...extraRows.map(x=>`F${x}`)].join('+'),result:r2(goods+num(o.extra)-num(o.discount))},true);
+  line(`TOTAL 合计 (${cur})`,{formula:[`${AM}${gRow}`,...extraRows.map(x=>`${AM}${x}`)].join('+'),result:r2(goods+num(o.extra)-num(o.discount))},true);
   r++;
-  ws.mergeCells(`A${r}:G${r}`);const n1=ws.getCell(`A${r}`);n1.value='Yellow boxes: please fill in or correct the unit price, stock and dispatch time, then send this file back.  黄色单元格：请填写或修改单价、库存和发货时间，然后发回此文件。';n1.font={size:10,color:{argb:'FF7E560C'}};n1.fill=fill(YEL);n1.alignment={wrapText:true,vertical:'middle'};ws.getRow(r).height=32;r++;
-  (o.notes||[]).filter(Boolean).forEach(x=>{ws.mergeCells(`A${r}:G${r}`);const c=ws.getCell(`A${r}`);c.value=x;c.font={size:10,color:{argb:'FF38443F'}};c.alignment={wrapText:true,vertical:'top'};ws.getRow(r).height=Math.max(18,Math.ceil(String(x).length/95)*15);r++;});
+  ws.mergeCells(`A${r}:${Z}${r}`);const n1=ws.getCell(`A${r}`);n1.value='Yellow boxes: please fill in or correct the unit price, stock and dispatch time, then send this file back.  黄色单元格：请填写或修改单价、库存和发货时间，然后发回此文件。';n1.font={size:10,color:{argb:'FF7E560C'}};n1.fill=fill(YEL);n1.alignment={wrapText:true,vertical:'middle'};ws.getRow(r).height=32;r++;
+  (o.notes||[]).filter(Boolean).forEach(x=>{ws.mergeCells(`A${r}:${Z}${r}`);const c=ws.getCell(`A${r}`);c.value=x;c.font={size:10,color:{argb:'FF38443F'}};c.alignment={wrapText:true,vertical:'top'};ws.getRow(r).height=Math.max(18,Math.ceil(String(x).length/95)*15);r++;});
   ws.views=[{state:'frozen',ySplit:headRow}];
   ws.headerFooter.oddFooter=`&L${(s.shop||'').replace(/&/g,'&&')} · ${o.no}&RPage &P of &N`;
   return wb.xlsx.writeBuffer();
@@ -2314,10 +2416,10 @@ function rfqExcel(ds){
   const vs=[...new Set(ds.map(d=>d.vendorId).filter(Boolean))],v=vs.length===1?(get('vendors',vs[0])||{}):{},s=S.settings,no='RFQ-'+today().replace(/-/g,'');
   return runExcel(`Price request ${v.name?v.name+' ':''}${today()}.xlsx`,{sheet:'Price request',no,title:'PRICE REQUEST  询价单',currency:v.currency||S.settings.defCur,
     info:[['Request No 询价单号',no],['Date 日期',longDate(today())],['Supplier 供应商',v.name||''],['Shipping mark 唛头',s.shipMark]],
-    items:ds.map(d=>({partNo:d.partNo,name:d.name,qty:d.qty,price:null})),notes:['Please quote your best price, stock and dispatch time for each part.  请报每个型号的最优价格、库存和发货时间。']});
+    items:ds.map(d=>({productId:d.productId||(matchProduct(d.partNo)||{}).id||null,partNo:d.partNo,name:d.name,qty:d.qty,price:null})),notes:['Please quote your best price, stock and dispatch time for each part.  请报每个型号的最优价格、库存和发货时间。']});
 }
 
-function savePDF(p){const doc=poPDF(p);if(doc)saveFile(`${p.no} ${vName(p.vendorId)}.pdf`,doc.output('arraybuffer'));}
+async function savePDF(p){await loadImgs((p.items||[]).map(i=>i.productId));const doc=poPDF(p);if(doc)saveFile(`${p.no} ${vName(p.vendorId)}.pdf`,doc.output('arraybuffer'));}
 const csv=rows=>rows.map(r=>r.map(c=>{const s=String(c??'');return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(',')).join('\r\n');
 function exportCSV(k){
   let rows;
@@ -2481,7 +2583,7 @@ async function boot(){
 }
 if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});});}
 
-window.__dpo={S,put,poPNG,sendPOWeChat,vendorChat,itemRows,paletteItems,packText,deliverText,invStats,invLabel,arrivalLines,arrivalText,nextInvNo,excelBook,poExcel,rfqExcel,DOCS,PEND,cloudInfo:()=>({mode,inflight,INDEX,SUBS:Object.keys(SUBS)}),poPDF,backupJSON,poTotal,poPaid,payState,landed,vendorLedger,productStats,sellPrice,poText,parseList,nextNo,savePO,go,rsShort,matchProduct};
+window.__dpo={S,put,IMG,loadImg,rfqExcel,photoDrawer,poPNG,sendPOWeChat,vendorChat,itemRows,paletteItems,packText,deliverText,invStats,invLabel,arrivalLines,arrivalText,nextInvNo,excelBook,poExcel,rfqExcel,DOCS,PEND,cloudInfo:()=>({mode,inflight,INDEX,SUBS:Object.keys(SUBS)}),poPDF,backupJSON,poTotal,poPaid,payState,landed,vendorLedger,productStats,sellPrice,poText,parseList,nextNo,savePO,go,rsShort,matchProduct};
 boot();
 })();
 </script>
