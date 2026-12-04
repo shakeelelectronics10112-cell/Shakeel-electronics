@@ -502,7 +502,7 @@ body.ro .w{display:none!important}
   <aside class="side" id="side" aria-label="Main menu">
     <div class="brand"><div class="logo">SE</div><div><b>Demand &amp; PO</b><small id="shopName">Shakeel Electronics</small></div></div>
     <nav id="nav"></nav>
-    <div class="side-foot"><span class="sync loading" id="sync"><i></i><span id="syncTxt">Connecting…</span></span><span id="rateTxt"></span><span class="ver">Version 4 Dec 2026 · demand photos</span></div>
+    <div class="side-foot"><span class="sync loading" id="sync"><i></i><span id="syncTxt">Connecting…</span></span><span id="rateTxt"></span><span class="ver">Version 4 Dec 2026 · centred Excel</span></div>
   </aside>
   <div class="scrim" data-act="menuClose"></div>
   <div class="main">
@@ -951,6 +951,7 @@ async function packExcel(vid,pos){
     ws.mergeCells('A3:H3');ws.getCell('A3').value=`To 致: ${vName(vid)}. Please count what you receive, fill the yellow column and send it back, then pack with my goods. 请点数，填写黄色栏并发回，然后和我的货一起打包。`;ws.getCell('A3').alignment={wrapText:true};ws.getRow(3).height=32;
     let r=5;const hr=ws.getRow(r);cols.forEach((c,i)=>{const cell=hr.getCell(i+1);cell.value=c[0];cell.font={bold:true,color:{argb:'FFFFFFFF'},size:10};cell.fill=fill(GREEN);cell.border=box;});r++;
     let n=0;pos.forEach(p=>(p.items||[]).forEach(it=>{n++;const row=ws.getRow(r);[n,vName(p.vendorId),p.no,it.partNo||'',it.name||'',num(it.qty),null,null].forEach((v,i)=>{const c=row.getCell(i+1);c.value=v;c.border=box;});row.getCell(4).font={name:'Consolas',bold:true};row.getCell(6).numFmt='#,##0';row.getCell(7).fill=fill(YEL);row.getCell(8).fill=fill(YEL);r++;}));
+    centerTable(ws,5,r-1);
     ws.views=[{state:'frozen',ySplit:5}];
     saveFile(`Packing list ${vName(vid)} ${today()}.xlsx`,await wb.xlsx.writeBuffer());
   }catch(e){console.warn(e);toast('Could not make the Excel file. Check the internet once (the Excel tool loads the first time), then try again.','bad');}
@@ -1418,6 +1419,7 @@ async function itemsExcel(){
     const data=byP?itemGroups(rows).map(e=>[e.partNo,e.name||'',catName(e.catId),e.toOrder||null,e.ordered||null,e.onWay||null,e.received||null,e.short||null,e.vendors.map(v=>vName(v)||'—').join(', ')])
       :rows.slice().sort((a,b)=>IT_ST.indexOf(a.status)-IT_ST.indexOf(b.status)||(b.date||'').localeCompare(a.date||'')).map(x=>[x.status,x.partNo,x.name||'',catName(x.catId),x.qty,x.recv,x.price||null,x.price?x.currency:'',vName(x.vendorId)||'',x.ref,x.sub,x.date||'',x.customer||'']);
     data.forEach((vals,i)=>{const row=ws.getRow(5+i);vals.forEach((v,j)=>{const c=row.getCell(j+1);c.value=v===''?null:v;c.border=box;});row.getCell(byP?1:2).font={name:'Consolas',bold:true};});
+    centerTable(ws,4,4+data.length);
     ws.autoFilter={from:{row:4,column:1},to:{row:4+data.length,column:cols.length}};ws.views=[{state:'frozen',ySplit:4}];
     saveFile(`${byP?'Items by product':'All items'} ${UI.itst} ${today()}.xlsx`,await wb.xlsx.writeBuffer());
   }catch(e){console.warn(e);toast('Could not make the Excel file. Check the internet once (the Excel tool loads the first time), then try again.','bad');}
@@ -1456,7 +1458,7 @@ V.vendors={frame:()=>`
 
 /* ---------- setup ---------- */
 V.setup={frame:()=>{const s=S.settings;return `
-  <div class="ph"><div><h2 class="ph-t">Setup</h2><p class="ph-s">Rates, PO details and your data · Version 4 Dec 2026 (demand photos)</p></div></div>
+  <div class="ph"><div><h2 class="ph-t">Setup</h2><p class="ph-s">Rates, PO details and your data · Version 4 Dec 2026 (centred Excel)</p></div></div>
   <div class="grid-2"><div class="stack">
   <div class="card"><div class="card-h"><h3>Rates and pricing</h3></div><div class="card-b"><p class="hint" style="margin:0 0 14px">Rupees for one unit. New POs and payments start from these; each PO keeps the rate it was made with.</p>
    <div class="form">${F.num('s_rmb','1 RMB (¥) = Rs',s.rmb)}${F.num('s_usd','1 USD ($) = Rs',s.usd)}${F.sel('s_cur','Default PO currency',opts(CURS,s.defCur))}${F.num('s_margin','Selling margin on landed cost (%)',s.margin)}${F.sel('s_alloc','Split freight and customs by',opts([['value','Item value'],['qty','Item quantity']],s.alloc))}</div>
@@ -2222,6 +2224,7 @@ async function arrivalExcel(rows,o,kind,name,label,how){
       if(!pub){row.getCell(5).numFmt='#,##0';row.getCell(6).numFmt='#,##0';row.getCell(7).numFmt='#,##0';row.getCell(7).fill=fill(YEL);row.getCell(8).numFmt='0.0%';}
       else{let ci=3;if(o.qty){row.getCell(ci).numFmt='#,##0';ci++;}if(o.price){row.getCell(ci).numFmt='#,##0';row.getCell(ci).font={bold:true};}}
       r++;});
+    centerTable(ws,headRow,r-1);
     r++;
     if(pub){if(!o.price){ws.getCell(`A${r}`).value='Send the part number on WhatsApp for the rate.';r++;}if(s.phone){ws.getCell(`A${r}`).value=`Order on WhatsApp: ${s.phone}`;ws.getCell(`A${r}`).font={bold:true};}}
     else{ws.getCell(`A${r}`).value=`${rows.length} parts · ${fmtQ(sum(rows,x=>x.qty))} pcs. Yellow column: your selling price; change it here if you like before entering in the POS.`;ws.getCell(`A${r}`).font={size:10,color:{argb:'FF7E560C'}};}
@@ -2397,6 +2400,18 @@ function loadExcel(){
     s.onload=()=>window.ExcelJS?res(window.ExcelJS):rej(new Error('Excel tool missing'));s.onerror=()=>{_xl=null;rej(new Error('Excel tool did not load'));};document.head.appendChild(s);});
   return _xl;
 }
+function centerTable(ws,r1,r2){
+  const cw=ch=>/[\u3000-\u9fff\uff00-\uffef]/.test(ch)?2:1;
+  for(let r=r1;r<=r2;r++){const row=ws.getRow(r);let lines=1;
+    row.eachCell({includeEmpty:true},cell=>{
+      if(cell.isMerged&&cell.master&&cell.master.address!==cell.address)return;
+      if(cell.isMerged){cell.alignment={vertical:'middle',horizontal:'left',indent:1};return;}
+      cell.alignment={horizontal:'center',vertical:'middle',wrapText:true};
+      const v=cell.value,t=v==null?'':typeof v==='object'?(v.formula!=null?'':v.text||''):String(v);
+      const w=Math.max(4,(ws.getColumn(cell.col).width||10)-2),len=[...t].reduce((a,ch)=>a+cw(ch),0);
+      lines=Math.max(lines,Math.ceil(len/w));});
+    if(!row.height)row.height=Math.max(22,lines*15+7);}
+}
 async function excelBook(o){
   const X=await loadExcel(),s=S.settings,wb=new X.Workbook();
   wb.creator=s.shop||'Shakeel Electronics';wb.created=new Date();
@@ -2412,7 +2427,7 @@ async function excelBook(o){
   ws.mergeCells(`A1:${Z}1`);const t=ws.getCell('A1');t.value=o.title;t.font={bold:true,size:17,color:{argb:'FFFFFFFF'}};t.fill=fill(GREEN);t.alignment={vertical:'middle',indent:1};ws.getRow(1).height=32;
   ws.mergeCells(`A2:${Z}2`);const t2=ws.getCell('A2');t2.value=[s.shop,s.city,s.phone].filter(Boolean).join('  ·  ');t2.font={size:10,color:{argb:'FFE7CD85'}};t2.fill=fill(GREEN);t2.alignment={vertical:'middle',indent:1};ws.getRow(2).height=20;
   let r=4;
-  o.info.filter(x=>x[1]!=null&&x[1]!=='').forEach(([k,v])=>{ws.mergeCells(`A${r}:B${r}`);ws.mergeCells(`C${r}:D${r}`);const a=ws.getCell(`A${r}`),b=ws.getCell(`C${r}`);a.value=k;a.font={bold:true,size:10,color:{argb:'FF5B6B66'}};b.value=v;b.font={bold:true,size:11};r++;});
+  o.info.filter(x=>x[1]!=null&&x[1]!=='').forEach(([k,v])=>{ws.mergeCells(`A${r}:B${r}`);ws.mergeCells(`C${r}:D${r}`);const a=ws.getCell(`A${r}`),b=ws.getCell(`C${r}`);a.value=k;a.font={bold:true,size:10,color:{argb:'FF5B6B66'}};b.value=v;b.font={bold:true,size:11};a.alignment={vertical:'middle'};b.alignment={vertical:'middle',wrapText:true};r++;});
   r++;
   const HEAD={no:'No.',ph:'Photo 图片',pn:'Part No 型号',ds:'Description 描述',q:'Qty 数量',pr:`Unit Price 单价 (${cur})`,am:`Amount 金额 (${cur})`,rm:'Supplier remarks 备注 (stock 库存 / dispatch date 发货时间)'};
   const hr=ws.getRow(r);K.forEach((k,i)=>{const c=hr.getCell(i+1);c.value=HEAD[k];c.font={bold:true,color:{argb:'FFFFFFFF'},size:10};c.fill=fill(GREEN);c.alignment={vertical:'middle',horizontal:['q','pr','am'].includes(k)?'right':k==='ph'?'center':'left',wrapText:true};c.border=box;});
@@ -2431,8 +2446,8 @@ async function excelBook(o){
     if(im){row.height=rowPt;const id=wb.addImage({base64:im.src,extension:'jpeg'}),bw=colPx-12,bh=rowPx-12,sc=Math.min(bw/im.w,bh/im.h),w=Math.round(im.w*sc),h=Math.round(im.h*sc);
       ws.addImage(id,{tl:{nativeCol:CI('ph')-1,nativeColOff:Math.round((colPx-w)/2*9525),nativeRow:r-1,nativeRowOff:Math.round((rowPx-h)/2*9525)},ext:{width:w,height:h},editAs:'oneCell'});}
     r++;});
-  const last=r-1;
-  const line=(label,valOrFormula,bold)=>{ws.mergeCells(`${L('q')}${r}:${L('pr')}${r}`);const a=ws.getCell(`${L('q')}${r}`),b=ws.getCell(`${L('am')}${r}`);a.value=label;a.alignment={horizontal:'right'};a.font={bold:!!bold,size:bold?12:10};b.value=valOrFormula;b.numFmt='#,##0.00';b.font={bold:!!bold,size:bold?12:10};b.border=box;if(bold){a.fill=fill(PALE);b.fill=fill(PALE);}r++;};
+  const last=r-1;centerTable(ws,headRow,last);
+  const line=(label,valOrFormula,bold)=>{ws.mergeCells(`${L('q')}${r}:${L('pr')}${r}`);const a=ws.getCell(`${L('q')}${r}`),b=ws.getCell(`${L('am')}${r}`);a.value=label;a.alignment={horizontal:'right',vertical:'middle'};b.alignment={horizontal:'center',vertical:'middle'};a.font={bold:!!bold,size:bold?12:10};b.value=valOrFormula;b.numFmt='#,##0.00';b.font={bold:!!bold,size:bold?12:10};b.border=box;if(bold){a.fill=fill(PALE);b.fill=fill(PALE);}r++;};
   const goods=sum(o.items,it=>num(it.qty)*num(it.price||0)),AM=L('am');
   line('Goods 货款',{formula:`SUM(${AM}${first}:${AM}${last})`,result:r2(goods)});
   const gRow=r-1;let extraRows=[];
