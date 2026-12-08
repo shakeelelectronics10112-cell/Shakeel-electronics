@@ -139,7 +139,16 @@
   .irow.flash{animation:flash 1.2s var(--ease)}
   @keyframes flash{0%,60%{background:var(--green-soft)}100%{background:transparent}}
   .irow .pic{width:38px;height:38px;border-radius:9px;flex-shrink:0;display:grid;place-items:center;background:#EEF1EC;color:var(--muted);font-family:"Space Grotesk";font-weight:700;font-size:13px}
+  .irow .pic.has{padding:0;overflow:hidden;cursor:zoom-in;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+  .irow .pic img{width:100%;height:100%;object-fit:cover;display:block}
   .irow .info{min-width:0;flex:1}
+  .photo-fld{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+  .photo-box{width:92px;height:92px;border-radius:14px;flex-shrink:0;display:grid;place-items:center;background:#EEF1EC;color:var(--muted);font-size:30px;overflow:hidden;border:1.5px dashed #c9d2cc}
+  .photo-box img{width:100%;height:100%;object-fit:cover;display:block}
+  .photo-box.has{border-style:solid;border-color:var(--line)}
+  .photo-btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .photo-btns .hint{width:100%;margin:2px 0 0}
+  .photo-view{width:100%;max-height:70vh;object-fit:contain;border-radius:12px;background:#f4f6f3;display:block}
   .irow .nm{font-weight:600;font-size:14.5px}
   .irow .meta{font-size:12px;color:var(--muted);margin-top:2px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .code-chip{font-family:"JetBrains Mono",monospace;font-size:11px;background:var(--line);padding:1px 7px;border-radius:6px;color:var(--ink)}
@@ -337,6 +346,74 @@ function flattenLocations(){ // for pickers: [{id,name,depth}]
   walk(null,0); return out;
 }
 function locPathText(id){ return pathOf(id).map(l=>l.name).join(" › "); }
+
+/* ---------- product photos ----------
+   One JPEG per item (max 1000px) in its own cloud record stockbox__img__<itemId>,
+   so the main StockBox record never gets near the 1 MB cloud limit. The item
+   carries img:{v,w,h}. Every photo is also kept on this phone (IndexedDB), so
+   it shows without internet; one taken offline is sent when the internet is back. */
+const SBIMG={}, SBIMG_WAIT={};
+let _imgDB=null;
+function imgDB(){ if(_imgDB) return _imgDB; _imgDB=new Promise(res=>{ try{ const r=indexedDB.open("stockbox-photos",1); r.onupgradeneeded=()=>{ r.result.createObjectStore("p"); r.result.createObjectStore("q"); }; r.onsuccess=()=>res(r.result); r.onerror=()=>res(null); }catch(e){ res(null); } }); return _imgDB; }
+async function idbGet(store,key){ const db=await imgDB(); if(!db) return null; return new Promise(res=>{ try{ const g=db.transaction(store).objectStore(store).get(key); g.onsuccess=()=>res(g.result||null); g.onerror=()=>res(null); }catch(e){ res(null); } }); }
+async function idbSet(store,key,val){ const db=await imgDB(); if(!db) return false; return new Promise(res=>{ try{ const tx=db.transaction(store,"readwrite"), st=tx.objectStore(store); if(val==null) st.delete(key); else st.put(val,key); tx.oncomplete=()=>res(true); tx.onerror=()=>res(false); }catch(e){ res(false); } }); }
+async function idbKeys(store){ const db=await imgDB(); if(!db) return []; return new Promise(res=>{ try{ const g=db.transaction(store).objectStore(store).getAllKeys(); g.onsuccess=()=>res(g.result||[]); g.onerror=()=>res([]); }catch(e){ res([]); } }); }
+async function readPhoto(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const el=new Image(); el.src=url; await el.decode();
+    const M=1000, k=Math.min(1,M/Math.max(el.naturalWidth,el.naturalHeight));
+    const w=Math.max(1,Math.round(el.naturalWidth*k)), h=Math.max(1,Math.round(el.naturalHeight*k));
+    const c=document.createElement("canvas"); c.width=w; c.height=h; const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,w,h); x.drawImage(el,0,0,w,h);
+    let q=.82, src=c.toDataURL("image/jpeg",q); while(src.length>380000 && q>.35){ q-=.12; src=c.toDataURL("image/jpeg",q); }
+    return {src,w,h};
+  } finally { URL.revokeObjectURL(url); }
+}
+async function makeThumb(src){
+  try{
+    const el=new Image(); el.src=src; await el.decode();
+    const T=160, k=Math.min(1,T/Math.max(el.naturalWidth,el.naturalHeight));
+    const c=document.createElement("canvas"); c.width=Math.max(1,Math.round(el.naturalWidth*k)); c.height=Math.max(1,Math.round(el.naturalHeight*k));
+    const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(el,0,0,c.width,c.height);
+    return c.toDataURL("image/jpeg",.8);
+  }catch(e){ return src; }
+}
+function loadItemImg(it){
+  if(!it||!it.img||!it.img.v) return Promise.resolve(null);
+  const c=SBIMG[it.id]; if(c&&c.v===it.img.v) return Promise.resolve(c);
+  const key=it.id+":"+it.img.v; if(SBIMG_WAIT[key]) return SBIMG_WAIT[key];
+  return SBIMG_WAIT[key]=(async()=>{
+    let st=await idbGet("p",it.id);
+    if(st && st.v!==it.img.v) st=null;
+    if(!st && window.__sbImgCloud){
+      try{ const cl=await window.__sbImgCloud.load(it.id); if(cl&&cl.src){ st=cl; st.thumb=await makeThumb(cl.src); idbSet("p",it.id,st); } }catch(e){}
+    }
+    delete SBIMG_WAIT[key];
+    if(!st||!st.src) return null;
+    if(!st.thumb) st.thumb=await makeThumb(st.src);
+    return SBIMG[it.id]=st;
+  })();
+}
+async function setItemPhoto(it,img){
+  const v=Date.now();
+  if(img){ const st={src:img.src,w:img.w,h:img.h,v}; st.thumb=await makeThumb(img.src); await idbSet("p",it.id,st); SBIMG[it.id]=st; }
+  else { await idbSet("p",it.id,null); delete SBIMG[it.id]; }
+  await idbSet("q",it.id,img?{src:img.src,w:img.w,h:img.h,v}:{src:null,v});
+  it.img=img?{v,w:img.w,h:img.h}:null; it.updatedAt=Date.now();
+  if(window.__sbImgCloud) window.__sbImgCloud.flush();
+}
+const THUMB_IO=("IntersectionObserver" in window)?new IntersectionObserver(es=>es.forEach(en=>{ if(!en.isIntersecting) return; THUMB_IO.unobserve(en.target); showThumb(en.target); }),{rootMargin:"300px"}):null;
+function showThumb(el){ const it=State.items.find(i=>i.id===el.dataset.thumb); loadItemImg(it).then(im=>{ if(im&&el.isConnected){ el.innerHTML=`<img src="${im.thumb}" alt="">`; el.classList.add("has"); el.title="See the photo"; } }); }
+function fillThumbs(root){ (root||document).querySelectorAll("[data-thumb]").forEach(el=>{ if(el.querySelector("img")) return; if(THUMB_IO) THUMB_IO.observe(el); else showThumb(el); }); }
+async function openPhoto(id){
+  const it=State.items.find(i=>i.id===id); if(!it) return;
+  const im=await loadItemImg(it); if(!im){ flash("Photo not loaded yet — check the internet"); return; }
+  openScrim(`<div class="m-head"><h2>${esc(it.name)}</h2><button class="btn ghost close" data-close style="margin-left:auto">✕</button></div>
+    <div class="m-body"><img class="photo-view" src="${im.src}" alt="">
+      <div class="hint" style="margin-top:8px">${it.code?`<span class="code-chip">${esc(it.code)}</span> · `:""}${esc(locPathText(it.locationId))} · ${it.qty} pcs</div></div>
+    <div class="m-foot"><button class="btn" data-close>Close</button><button class="btn primary" id="ph-edit">Change photo</button></div>`);
+  document.getElementById("ph-edit").onclick=()=>{ closeScrim(); setTimeout(()=>openItemForm(it),230); };
+}
 
 /* ---------- render ---------- */
 function render(){
@@ -594,7 +671,7 @@ function itemRowHTML(it, showPath){
   const tag = it.qty<=0?`<span class="qty-tag out">Out</span>` : (low?`<span class="qty-tag low">Low</span>`:"");
   const initials=(it.name.trim()[0]||"?").toUpperCase();
   return `<div class="irow ${ui.flashItemId===it.id?"flash":""}" data-item="${it.id}">
-    <div class="pic">${esc(initials)}</div>
+    <div class="pic"${it.img&&it.img.v?` data-thumb="${it.id}"`:""}>${esc(initials)}</div>
     <div class="info">
       <div class="nm">${esc(it.name)} ${tag}</div>
       <div class="meta">
@@ -632,6 +709,8 @@ function wireBoard(){
   board.querySelectorAll("[data-edit]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); openItemForm(State.items.find(i=>i.id===b.dataset.edit)); });
   board.querySelectorAll("[data-move]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); openMoveItem(b.dataset.move); });
   board.querySelectorAll("[data-sticker]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); printLocationSticker(b.dataset.sticker); });
+  board.querySelectorAll("[data-thumb]").forEach(b=>b.onclick=e=>{ if(!b.classList.contains("has")) return; e.stopPropagation(); openPhoto(b.dataset.thumb); });
+  fillThumbs(board);
 }
 
 /* ===== 3in x 1in location sticker (TLP 2844-Z thermal, pure black & white) ===== */
@@ -845,6 +924,15 @@ function openItemForm(existing, presetLoc){
   openScrim(`
     <div class="m-head"><h2>${existing?"Edit item":"Add item"}</h2><button class="btn ghost close" data-close style="margin-left:auto">✕</button></div>
     <div class="m-body">
+      <div class="photo-fld">
+        <div class="photo-box" id="i-photo">📷</div>
+        <div class="photo-btns">
+          <label class="btn sm">📷 Take photo<input type="file" accept="image/*" capture="environment" id="i-cam" style="display:none"></label>
+          <label class="btn ghost sm">🖼 Gallery<input type="file" accept="image/*" id="i-gal" style="display:none"></label>
+          <button class="btn ghost sm" id="i-photo-rm" type="button" style="display:none">Remove</button>
+          <div class="hint">A photo helps anyone find the right part quickly.</div>
+        </div>
+      </div>
       <label class="fld"><span class="lt">Product name</span><input class="inp" id="i-name" value="${esc(it.name||"")}" placeholder="e.g. 10k Resistor / USB-C cable"></label>
       <label class="fld"><span class="lt">Code / part no. <span style="font-weight:400;color:var(--faint)">(optional)</span></span><input class="inp mono" id="i-code" value="${esc(it.code||"")}" placeholder="SKU-001"></label>
       <div class="two">
@@ -890,6 +978,15 @@ function openItemForm(existing, presetLoc){
     var wsel=document.getElementById("i-web"), wbox=document.getElementById("i-webbox");
     if(wsel&&wbox) wsel.onchange=function(){ wbox.style.display = wsel.value==="1" ? "block" : "none"; };
   })();
+  // photo: undefined = unchanged, null = removed, {src,w,h} = new
+  let pend;
+  const pbox=document.getElementById("i-photo"), prm=document.getElementById("i-photo-rm");
+  const showPend=(src)=>{ if(src){ pbox.innerHTML=`<img src="${src}" alt="">`; pbox.classList.add("has"); prm.style.display=""; } else { pbox.textContent="📷"; pbox.classList.remove("has"); prm.style.display="none"; } };
+  if(existing&&existing.img&&existing.img.v){ loadItemImg(existing).then(im=>{ if(im&&pend===undefined&&pbox.isConnected) showPend(im.thumb); }); }
+  const onPick=async(e)=>{ const f=e.target.files&&e.target.files[0]; e.target.value=""; if(!f) return;
+    pbox.textContent="…"; try{ pend=await readPhoto(f); showPend(pend.src); }catch(err){ flash("Could not read that photo"); showPend(null); } };
+  document.getElementById("i-cam").onchange=onPick; document.getElementById("i-gal").onchange=onPick;
+  prm.onclick=()=>{ pend=null; showPend(null); };
   document.getElementById("i-name").focus();
   document.getElementById("i-save").onclick=()=>{
     const name=document.getElementById("i-name").value.trim();
@@ -904,15 +1001,19 @@ function openItemForm(existing, presetLoc){
       webCat:   onWeb ? ((document.getElementById("i-wcat")||{}).value||"Other parts") : (existing?existing.webCat:""),
       webMoq:   onWeb ? Math.max(1, parseInt((document.getElementById("i-wmoq")||{}).value,10)||1) : (existing?existing.webMoq:1),
       webNote:  onWeb ? ((document.getElementById("i-wnote")||{}).value||"").trim() : (existing?existing.webNote:"") };
-    if(existing){ Object.assign(existing,data,{updatedAt:Date.now()}); toast("Item updated"); }
-    else{ State.items.push(Object.assign({id:uid(),createdAt:Date.now(),updatedAt:Date.now()},data)); toast("Item added"); }
+    let target;
+    if(existing){ target=Object.assign(existing,data,{updatedAt:Date.now()}); }
+    else{ target=Object.assign({id:uid(),createdAt:Date.now(),updatedAt:Date.now()},data); State.items.push(target); }
     ui.flashItemId=existing?existing.id:null;
-    persist(); render(); closeScrim();
+    const finish=()=>{ toast(existing?"Item updated":"Item added"); persist(); render(); closeScrim(); };
+    if(pend!==undefined){ document.getElementById("i-save").disabled=true; setItemPhoto(target,pend).then(finish,finish); }
+    else finish();
   };
   if(existing){
     document.getElementById("i-del").onclick=()=>{
       if(confirm(`Delete “${existing.name}” from ${locPathText(existing.locationId)}?`)){
         if(window.__sbTombstone) window.__sbTombstone("item",existing.id);
+        if(existing.img&&existing.img.v) setItemPhoto(existing,null);
         State.items=State.items.filter(i=>i.id!==existing.id); persist(); render(); closeScrim(); toast("Item deleted");
       }
     };
@@ -1096,7 +1197,7 @@ function hideReconnectBar(){ const b=document.getElementById("reconnectBar"); if
           if(_sbTyping()){ _sbPending=true; } else if(typeof render==="function"){ render(); }
           if(!(snap.metadata&&snap.metadata.fromCache) && _dirty && _sbGrew(d)){ clearTimeout(pushTimer); pushTimer=setTimeout(pushNow,300); }
         }
-        if(!(snap.metadata&&snap.metadata.fromCache)){ _serverSeen=true; ready=true; note("\u2601 Synced across your devices."); }
+        if(!(snap.metadata&&snap.metadata.fromCache)){ _serverSeen=true; ready=true; note("\u2601 Synced across your devices."); if(window.__sbImgCloud) window.__sbImgCloud.flush(); }
         else { note("\u2601 Checking cloud\u2026"); }
       }else if(!(snap.metadata&&snap.metadata.fromCache)){ _serverSeen=true; ready=true; pushNow(); }
     }, function(err){ if(err && err.code==='permission-denied'){ note('<span style="color:var(--warn)">This account can\'t open this section.</span>'); } else { note('\u2601 Offline \u2014 saved on this device'); } });
@@ -1180,6 +1281,25 @@ function hideReconnectBar(){ const b=document.getElementById("reconnectBar"); if
   }
   window.addEventListener("online",function(){ if(_dirty){ clearTimeout(pushTimer); pushTimer=setTimeout(pushNow,900); } });
   window.__pushNow=pushNow;
+  /* product photos: one record per item (see "product photos" above) */
+  function imgRef(id){ return db.collection("shops").doc(SHOP).collection("apps").doc("stockbox__img__"+id); }
+  var _flushing=false;
+  window.__sbImgCloud={
+    load:function(id){ return imgRef(id).get().then(function(d){ var s=d.exists&&d.data()&&d.data().state; return s&&s.src?{src:s.src,w:s.w,h:s.h,v:s.v}:null; }); },
+    flush:function(){
+      if(!db||!ready||_flushing) return; _flushing=true;
+      idbKeys("q").then(function(keys){
+        return keys.reduce(function(p,id){ return p.then(function(){ return idbGet("q",id).then(function(st){
+          if(!st) return;
+          return imgRef(id).set({state:{src:st.src||null,w:st.w||0,h:st.h||0,v:st.v},ts:Date.now()}).then(function(){
+            return idbGet("q",id).then(function(now){ if(now&&now.v===st.v) return idbSet("q",id,null); });
+          });
+        }); }); }, Promise.resolve());
+      }).catch(function(){ /* stays queued; tried again later */ }).then(function(){ _flushing=false; });
+    }
+  };
+  window.addEventListener("online",function(){ setTimeout(window.__sbImgCloud.flush,1500); });
+  setInterval(function(){ if(ready) window.__sbImgCloud.flush(); },60000);
 })();
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
